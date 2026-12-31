@@ -2,8 +2,9 @@
 # con Windows (account SYSTEM). Se la nuova versione non parte rimette quella di prima ed esce con 3.
 # Used by the installer: stops the program, keeps a copy of the version in use, creates or removes the task that starts
 # it with Windows (SYSTEM account). If the new version does not start it puts the previous one back and exits with 3.
-param([Parameter(Mandatory)][ValidateSet("Prepara", "Attiva", "Togli")][string]$Azione, [string]$App = $PSScriptRoot)
+param([Parameter(Mandatory)][ValidateSet("Prepara", "Attiva", "Togli")][string]$Azione, [string]$App)
 $ErrorActionPreference = "Stop"
+if (-not $App) { $App = $PSScriptRoot }  # non come valore iniziale: con -File in PowerShell 5.1 sarebbe vuoto
 $name = "Vigila Backup"
 $old = Join-Path $App "precedente"
 $exe = Join-Path $App "vigila.exe"
