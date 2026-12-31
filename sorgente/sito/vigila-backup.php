@@ -3,6 +3,7 @@
  * Wolmuti Vigila Backup su wolmuti.com. Si usa con Code Snippets («Esegui ovunque») insieme allo snippet «wolmuti Software».
  *   - https://wolmuti.com/demo/wolmuti-vigila-backup/: la demo, cioè le pagine del programma con clienti inventati;
  *   - nelle pagine in francese, portoghese e spagnolo mette i testi di quelle lingue scritti nella voce.
+ *   - nella pagina Tools di ogni lingua mette la scheda del programma, prima di Wolmuti Clone.
  * Versione, file e repository si leggono dalla voce «vigila-backup» di Software wolmuti.
  */
 
@@ -86,3 +87,23 @@ add_filter('do_shortcode_tag', function ($html, $tag, $attr) {
 		return implode("\n", $v) . "\n";
 	}, $html);
 }, 10, 3);
+
+/* La scheda nelle cinque pagine Tools. Il pulsante usa le parole della scheda che segue, già nella lingua della pagina. */
+add_filter('the_content', function ($html) {
+	$l = [51 => 'it', 58 => 'en', 205 => 'fr', 206 => 'pt', 207 => 'es'][get_the_ID()] ?? '';
+	if ($l === '' || !wolmuti_vb_voce() || strpos($html, 'Wolmuti Vigila Backup') !== false) {
+		return $html;
+	}
+	$t = [
+		'it' => ['wolmuti-vigila-backup', 'Backup · Tecnici', 'Legge le mail dei backup dei clienti e ti avvisa se uno è fallito o se la mail non è arrivata.'],
+		'en' => ['wolmuti-vigila-backup-en', 'Backup · Technicians', 'Reads your customers\' backup mails and alerts you when one failed or its mail did not arrive.'],
+		'fr' => ['wolmuti-vigila-backup-fr', 'Sauvegarde · Techniciens', 'Lit les e-mails de sauvegarde des clients et vous prévient si l\'une a échoué ou si l\'e-mail n\'est pas arrivé.'],
+		'pt' => ['wolmuti-vigila-backup-pt', 'Backup · Técnicos', 'Lê os emails das cópias dos clientes e avisa-o se uma falhou ou se o email não chegou.'],
+		'es' => ['wolmuti-vigila-backup-es', 'Backup · Técnicos', 'Lee los correos de las copias de los clientes y te avisa si una ha fallado o si el correo no ha llegado.'],
+	][$l];
+	return preg_replace_callback('~<div class="wm-pg-card">(?:(?!<div class="wm-pg-card">).)*?<span class="wm-pg-name">Wolmuti Clone</span>.*?<a class="wm-pg-btn"[^>]*>([^<]*)</a></div></div>~s', function ($m) use ($t, $l) {
+		return '<div class="wm-pg-card"><button type="button" class="wm-pg-face" aria-expanded="false"><span class="wm-pg-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#5BB8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7M15 20l2 2 4-5"/></svg></span><span class="wm-pg-name">Wolmuti Vigila Backup</span><span class="wm-pg-tag">'
+			. esc_html($t[1]) . '</span></button><div class="wm-pg-more"><span class="wm-pg-name">Wolmuti Vigila Backup</span><p>' . esc_html($t[2])
+			. '</p><a class="wm-pg-btn" href="' . esc_url(home_url('/' . $l . '/' . $t[0] . '/')) . '">' . $m[1] . '</a></div></div>' . $m[0];
+	}, $html, 1) ?? $html;
+}, 1002);

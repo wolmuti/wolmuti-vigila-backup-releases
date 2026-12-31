@@ -14,7 +14,7 @@ Legge le mail dei backup e avvisa se falliscono o non arrivano. Python, FastAPI,
 - Il repository è pubblico: mai chiavi, password, mail vere o dati di persone. Commit e documentazione in italiano.
 
 ## Nuova versione
-`vigila/__init__.py`, novità in `vigila/web/texts/news-*.md`, manuali PDF, `docs/CONTROLLI.md`; dopo il workflow «Pacchetti» i file dell'artifact `file` vanno in `v<versione>/`, poi `sorgente/sito/voce.mjs` prepara la voce per il sito.
+`vigila/__init__.py`, novità in `vigila/web/texts/news-*.md`, manuali PDF, `docs/CONTROLLI.md`; dopo il workflow «Pacchetti» i file dell'artifact `file` vanno in `v<versione>/`, poi `python sito/prepara.py ../v<versione>` e `node sito/schermate.cjs ../v<versione>/demo` preparano demo, pagine e voce per il sito (`sito/pronti/`).
 
 ## Limiti noti
 - Microsoft 365 richiede OAuth2, non ancora supportato.

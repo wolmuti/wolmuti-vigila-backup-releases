@@ -1,7 +1,7 @@
 """Prepara ciò che serve a wolmuti.com per una versione: demo, pagine in cinque lingue, voce del modulo «Software wolmuti».
 
 Uso: python sito/prepara.py ../v<versione>
-La cartella deve contenere già i file della versione. Scrive <cartella>/demo e sito/uscita.
+La cartella deve contenere già i file della versione. Scrive <cartella>/demo e sito/pronti.
 """
 import datetime
 import html
@@ -140,7 +140,7 @@ def pagina(lang: str) -> str:
                                   f"v{__version__}/SHA256.txt", f"v{__version__}/THIRD-PARTY.txt", "SECURITY.md"), strict=True)
     stile = (QUI / "pagina.css").read_text(encoding="utf-8").strip()
     corto = "it" if lang == "it" else "en"
-    return f"""<!-- wp:group {{"align":"full","className":"wm-section","layout":{{"type":"constrained"}}}} -->
+    return f"""<!-- wp:group {{"align":"full","className":"wm-section","layout":{{"type":"constrained","contentSize":"1000px"}}}} -->
 <div class="wp-block-group alignfull wm-section">
 <!-- wp:html -->
 <style>{stile}</style>
@@ -149,11 +149,7 @@ def pagina(lang: str) -> str:
 <div class="up-video"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="none" stroke="#5BB8FF" stroke-width="3"/><path d="M29 23l22 13-22 13z" fill="#5BB8FF"/></svg><b>{e(x["video"][0])}</b><span>{e(x["video"][1])}</span></div>
 <div class="up-nov"><h3>{e(x["novita"])}</h3>{novita}</div>
 <div class="up-sch"><h3>{e(x["schermate"][0])}</h3><div class="g">{foto}</div></div>
-<!-- /wp:html -->
-<!-- wp:shortcode -->
 [wolmuti_download app="vigila-backup" lang="{corto}"]
-<!-- /wp:shortcode -->
-<!-- wp:html -->
 <div class="up-fine"><p>{" · ".join(f'<a href="{base}/{via}" target="_blank" rel="noopener">{e(nome)}</a>' for nome, via in legami)}</p><p>{e(x["marchi"])}</p></div></div>
 <!-- /wp:html -->
 </div>
@@ -165,7 +161,7 @@ def main() -> None:
     cartella = Path(sys.argv[1]).resolve()
     demo(cartella / "demo")
     print("demo:", len(list((cartella / "demo").glob("*.html"))), "pagine")
-    uscita = QUI / "uscita"
+    uscita = QUI / "pronti"
     uscita.mkdir(exist_ok=True)
     for lang in LANGUAGES:
         (uscita / f"pagina-{lang}.html").write_text(pagina(lang), encoding="utf-8")
