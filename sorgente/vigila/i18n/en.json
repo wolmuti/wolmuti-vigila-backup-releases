@@ -75,6 +75,7 @@
  "demo.banner": "You are looking at example data: customers and mails are invented.",
  "demo.start": "See an example first",
  "demo.stop": "Back to your data",
+ "demo.web": "This is a demo with invented customers: you can press everything, nothing is saved or sent.",
  "error.address": "Server not found. Check that the name is spelled correctly and that the computer is online.",
  "error.auth": "Access refused. Check user name and password: some providers require an app password.",
  "error.certificate": "The server certificate is not valid: to be safe, the password was not sent. Check the server name with your provider.",

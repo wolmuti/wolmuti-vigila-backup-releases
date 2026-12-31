@@ -75,6 +75,7 @@
  "demo.banner": "Está a ver dados de exemplo: clientes e emails são inventados.",
  "demo.start": "Ver primeiro um exemplo",
  "demo.stop": "Voltar aos seus dados",
+ "demo.web": "Esta é uma demo com clientes inventados: pode carregar em tudo, nada é guardado nem enviado.",
  "error.address": "Servidor não encontrado. Verifique se o nome está bem escrito e se o computador está ligado à rede.",
  "error.auth": "Acesso recusado. Verifique o utilizador e a palavra-passe: alguns fornecedores exigem uma palavra-passe de aplicação.",
  "error.certificate": "O certificado do servidor não é válido: por segurança, a palavra-passe não foi enviada. Confirme o nome do servidor com o seu fornecedor.",

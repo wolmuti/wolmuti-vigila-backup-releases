@@ -75,6 +75,7 @@
  "demo.banner": "Estás viendo datos de ejemplo: los clientes y los correos son inventados.",
  "demo.start": "Ver primero un ejemplo",
  "demo.stop": "Volver a tus datos",
+ "demo.web": "Esta es una demo con clientes inventados: puedes pulsarlo todo, no se guarda ni se envía nada.",
  "error.address": "No se encuentra el servidor. Comprueba que el nombre esté bien escrito y que el ordenador tenga conexión.",
  "error.auth": "Acceso rechazado. Comprueba el usuario y la contraseña: algunos proveedores piden una contraseña de aplicación.",
  "error.certificate": "El certificado del servidor no es válido: por seguridad no se ha enviado la contraseña. Comprueba el nombre del servidor con tu proveedor.",

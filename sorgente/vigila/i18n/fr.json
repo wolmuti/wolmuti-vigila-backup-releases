@@ -75,6 +75,7 @@
  "demo.banner": "Vous regardez des données d'exemple : clients et e-mails sont inventés.",
  "demo.start": "Voir d'abord un exemple",
  "demo.stop": "Revenir à vos données",
+ "demo.web": "Ceci est une démo avec des clients inventés : vous pouvez tout essayer, rien n'est enregistré ni envoyé.",
  "error.address": "Serveur introuvable. Vérifiez l'orthographe du nom et la connexion de l'ordinateur au réseau.",
  "error.auth": "Accès refusé. Vérifiez l'utilisateur et le mot de passe : certains fournisseurs demandent un mot de passe d'application.",
  "error.certificate": "Le certificat du serveur n'est pas valide : par sécurité, le mot de passe n'a pas été envoyé. Vérifiez le nom du serveur auprès de votre fournisseur.",

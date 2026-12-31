@@ -40,24 +40,28 @@ JOBS = [
 ]
 
 
-def demo_engine(language: str, timezone_name: str = "Europe/Rome") -> Engine:
-    zone = ZoneInfo(timezone_name)
-    now = datetime.now(zone)
-    morning = datetime.combine(now.date(), time(9, 12), tzinfo=zone)
-    if morning > now:
-        morning -= timedelta(days=1)
+def demo_config(language: str, timezone_name: str = "Europe/Rome") -> dict:
     clients: dict[str, list] = {}
     for client, job, host, system, software, *_ in JOBS:
         clients.setdefault(client, []).append({
             "name": job, "host": host, "os": system, "software": software,
             "match": {"senders": [f"{host.lower()}@example.com"]},
             "schedule": {"days": "daily", "deadline": "07:30"}})
-    cfg = parse_config({
+    return {
         "language": language, "timezone": timezone_name, "database": ":memory:",
         "mailboxes": [{"name": "backup@example.com", "host": "imap.example.com", "username": "backup@example.com",
                        "password": "-"}],
         "clients": [{"name": c, "jobs": jobs} for c, jobs in clients.items()],
-        "notifications": {"warning_digest_time": "08:30", "channels": []}})
+        "notifications": {"warning_digest_time": "08:30", "channels": []}}
+
+
+def demo_engine(language: str, timezone_name: str = "Europe/Rome") -> Engine:
+    zone = ZoneInfo(timezone_name)
+    now = datetime.now(zone)
+    morning = datetime.combine(now.date(), time(9, 12), tzinfo=zone)
+    if morning > now:
+        morning -= timedelta(days=1)
+    cfg = parse_config(demo_config(language, timezone_name))
     engine = Engine(cfg, Database(":memory:"), fetcher=lambda m, s: iter(()), notifier=lambda c, a: [],
                     clock=lambda: morning)
     for job in cfg.jobs:  # monitored since before the first mail
