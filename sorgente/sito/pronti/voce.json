@@ -1,0 +1,179 @@
+{
+ "vigila-backup": {
+  "nome": "Wolmuti Vigila Backup",
+  "nome_en": "Wolmuti Vigila Backup",
+  "versione": "0.3.0-beta.1",
+  "data": "2026-12-31",
+  "repo": "wolmuti/wolmuti-vigila-backup-releases",
+  "tag": "v0.3.0-beta.1",
+  "pagina": "https://wolmuti.com/it/wolmuti-vigila-backup/",
+  "youtube_it": "",
+  "youtube_en": "",
+  "demo": true,
+  "descrizione_it": "Legge la casella dove arrivano le mail dei backup dei tuoi clienti e ti avvisa se un backup è fallito, se ha bisogno di attenzione o se la mail non è arrivata. Riconosce le mail di Veeam, Acronis, Synology, Proxmox, Duplicati e Windows Server Backup, e quelle degli altri programmi dalle parole. Gli avvisi arrivano per email, Telegram o Microsoft Teams, con promemoria finché il problema resta. La posta si legge soltanto: nessuna mail viene cancellata o spostata, e tutto resta sul tuo computer. In italiano, inglese, francese, portoghese e spagnolo. Fino alla versione 0.2.0-beta.1 si chiamava Vigila Backup.",
+  "descrizione_en": "Reads the mailbox that receives your customers' backup mails and alerts you when a backup failed, needs attention or its mail did not arrive. It recognizes mails from Veeam, Acronis, Synology, Proxmox, Duplicati and Windows Server Backup, and those from other programs by their words. Alerts arrive by email, Telegram or Microsoft Teams, with reminders while the problem remains. Mail is only read: nothing is deleted or moved, and everything stays on your computer. In Italian, English, French, Portuguese and Spanish. Up to version 0.2.0-beta.1 it was called Vigila Backup.",
+  "descrizione_fr": "Lit la boîte qui reçoit les e-mails de sauvegarde de vos clients et vous prévient si une sauvegarde a échoué, demande votre attention ou si son e-mail n'est pas arrivé. Il reconnaît les e-mails de Veeam, Acronis, Synology, Proxmox, Duplicati et Windows Server Backup, et ceux des autres programmes grâce aux mots. Les alertes arrivent par e-mail, Telegram ou Microsoft Teams, avec des rappels tant que le problème demeure. Les e-mails sont seulement lus : rien n'est supprimé ni déplacé, et tout reste sur votre ordinateur. En italien, anglais, français, portugais et espagnol. Jusqu'à la version 0.2.0-beta.1, il s'appelait Vigila Backup.",
+  "descrizione_pt": "Lê a caixa onde chegam os emails das cópias de segurança dos seus clientes e avisa-o se uma cópia falhou, se precisa de atenção ou se o email não chegou. Reconhece os emails de Veeam, Acronis, Synology, Proxmox, Duplicati e Windows Server Backup, e os dos outros programas pelas palavras. Os avisos chegam por email, Telegram ou Microsoft Teams, com lembretes enquanto o problema se mantiver. O correio só é lido: nada é apagado nem movido, e tudo fica no seu computador. Em italiano, inglês, francês, português e espanhol. Até à versão 0.2.0-beta.1 chamava-se Vigila Backup.",
+  "descrizione_es": "Lee el buzón donde llegan los correos de las copias de seguridad de tus clientes y te avisa si una copia ha fallado, si necesita atención o si el correo no ha llegado. Reconoce los correos de Veeam, Acronis, Synology, Proxmox, Duplicati y Windows Server Backup, y los de otros programas por las palabras. Los avisos llegan por correo, Telegram o Microsoft Teams, con recordatorios mientras el problema siga. El correo solo se lee: no se borra ni se mueve nada, y todo se queda en tu ordenador. En italiano, inglés, francés, portugués y español. Hasta la versión 0.2.0-beta.1 se llamaba Vigila Backup.",
+  "file": [
+   {
+    "os": "windows",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Windows_x64_setup.exe",
+    "it": "Windows 10/11 – processore Intel o AMD – programma da installare",
+    "en": "Windows 10/11 – Intel or AMD processor – installer",
+    "fr": "Windows 10/11 – processeur Intel ou AMD – programme à installer",
+    "pt": "Windows 10/11 – processador Intel ou AMD – programa para instalar",
+    "es": "Windows 10/11 – procesador Intel o AMD – programa para instalar"
+   },
+   {
+    "os": "windows",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Windows_x64_portable.zip",
+    "it": "Windows 10/11 – processore Intel o AMD – portatile, si avvia senza installare",
+    "en": "Windows 10/11 – Intel or AMD processor – portable, runs without installing",
+    "fr": "Windows 10/11 – processeur Intel ou AMD – portable, sans installation",
+    "pt": "Windows 10/11 – processador Intel ou AMD – portátil, sem instalar",
+    "es": "Windows 10/11 – procesador Intel o AMD – portátil, sin instalar"
+   },
+   {
+    "os": "windows",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Windows_arm64_setup.exe",
+    "it": "Windows 10/11 – processore ARM – programma da installare",
+    "en": "Windows 10/11 – ARM processor – installer",
+    "fr": "Windows 10/11 – processeur ARM – programme à installer",
+    "pt": "Windows 10/11 – processador ARM – programa para instalar",
+    "es": "Windows 10/11 – procesador ARM – programa para instalar"
+   },
+   {
+    "os": "windows",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Windows_arm64_portable.zip",
+    "it": "Windows 10/11 – processore ARM – portatile, si avvia senza installare",
+    "en": "Windows 10/11 – ARM processor – portable, runs without installing",
+    "fr": "Windows 10/11 – processeur ARM – portable, sans installation",
+    "pt": "Windows 10/11 – processador ARM – portátil, sem instalar",
+    "es": "Windows 10/11 – procesador ARM – portátil, sin instalar"
+   },
+   {
+    "os": "macos",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_macOS_universal.dmg",
+    "it": "macOS 13+ – Apple Silicon, Intel – .dmg",
+    "en": "macOS 13+ – Apple Silicon, Intel – .dmg",
+    "fr": "macOS 13+ – Apple Silicon, Intel – .dmg",
+    "pt": "macOS 13+ – Apple Silicon, Intel – .dmg",
+    "es": "macOS 13+ – Apple Silicon, Intel – .dmg"
+   },
+   {
+    "os": "macos",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_macOS_universal.zip",
+    "it": "macOS 13+ – Apple Silicon, Intel – .zip",
+    "en": "macOS 13+ – Apple Silicon, Intel – .zip",
+    "fr": "macOS 13+ – Apple Silicon, Intel – .zip",
+    "pt": "macOS 13+ – Apple Silicon, Intel – .zip",
+    "es": "macOS 13+ – Apple Silicon, Intel – .zip"
+   },
+   {
+    "os": "linux",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Linux_x64.deb",
+    "it": "Ubuntu, Debian, Mint – processore Intel o AMD – .deb",
+    "en": "Ubuntu, Debian, Mint – Intel or AMD processor – .deb",
+    "fr": "Ubuntu, Debian, Mint – processeur Intel ou AMD – .deb",
+    "pt": "Ubuntu, Debian, Mint – processador Intel ou AMD – .deb",
+    "es": "Ubuntu, Debian, Mint – procesador Intel o AMD – .deb"
+   },
+   {
+    "os": "linux",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Linux_x64.rpm",
+    "it": "Fedora, Rocky, AlmaLinux – processore Intel o AMD – .rpm",
+    "en": "Fedora, Rocky, AlmaLinux – Intel or AMD processor – .rpm",
+    "fr": "Fedora, Rocky, AlmaLinux – processeur Intel ou AMD – .rpm",
+    "pt": "Fedora, Rocky, AlmaLinux – processador Intel ou AMD – .rpm",
+    "es": "Fedora, Rocky, AlmaLinux – procesador Intel o AMD – .rpm"
+   },
+   {
+    "os": "linux",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Linux_x64_portable.tar.gz",
+    "it": "Linux – processore Intel o AMD – portatile, si avvia senza installare",
+    "en": "Linux – Intel or AMD processor – portable, runs without installing",
+    "fr": "Linux – processeur Intel ou AMD – portable, sans installation",
+    "pt": "Linux – processador Intel ou AMD – portátil, sem instalar",
+    "es": "Linux – procesador Intel o AMD – portátil, sin instalar"
+   },
+   {
+    "os": "linux",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Linux_arm64.deb",
+    "it": "Ubuntu, Debian, Mint – processore ARM – .deb",
+    "en": "Ubuntu, Debian, Mint – ARM processor – .deb",
+    "fr": "Ubuntu, Debian, Mint – processeur ARM – .deb",
+    "pt": "Ubuntu, Debian, Mint – processador ARM – .deb",
+    "es": "Ubuntu, Debian, Mint – procesador ARM – .deb"
+   },
+   {
+    "os": "linux",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Linux_arm64.rpm",
+    "it": "Fedora, Rocky, AlmaLinux – processore ARM – .rpm",
+    "en": "Fedora, Rocky, AlmaLinux – ARM processor – .rpm",
+    "fr": "Fedora, Rocky, AlmaLinux – processeur ARM – .rpm",
+    "pt": "Fedora, Rocky, AlmaLinux – processador ARM – .rpm",
+    "es": "Fedora, Rocky, AlmaLinux – procesador ARM – .rpm"
+   },
+   {
+    "os": "linux",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_Linux_arm64_portable.tar.gz",
+    "it": "Linux – processore ARM – portatile, si avvia senza installare",
+    "en": "Linux – ARM processor – portable, runs without installing",
+    "fr": "Linux – processeur ARM – portable, sans installation",
+    "pt": "Linux – processador ARM – portátil, sem instalar",
+    "es": "Linux – procesador ARM – portátil, sin instalar"
+   },
+   {
+    "os": "manuale",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_manual_it.pdf",
+    "it": "Manuale in italiano (PDF)",
+    "en": "Manuale in italiano (PDF)",
+    "fr": "Manuale in italiano (PDF)",
+    "pt": "Manuale in italiano (PDF)",
+    "es": "Manuale in italiano (PDF)",
+    "lingua": "it"
+   },
+   {
+    "os": "manuale",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_manual_en.pdf",
+    "it": "Manual in English (PDF)",
+    "en": "Manual in English (PDF)",
+    "fr": "Manual in English (PDF)",
+    "pt": "Manual in English (PDF)",
+    "es": "Manual in English (PDF)",
+    "lingua": "en"
+   },
+   {
+    "os": "manuale",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_manual_fr.pdf",
+    "it": "Manuel en français (PDF)",
+    "en": "Manuel en français (PDF)",
+    "fr": "Manuel en français (PDF)",
+    "pt": "Manuel en français (PDF)",
+    "es": "Manuel en français (PDF)",
+    "lingua": "fr"
+   },
+   {
+    "os": "manuale",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_manual_pt.pdf",
+    "it": "Manual em português (PDF)",
+    "en": "Manual em português (PDF)",
+    "fr": "Manual em português (PDF)",
+    "pt": "Manual em português (PDF)",
+    "es": "Manual em português (PDF)",
+    "lingua": "pt"
+   },
+   {
+    "os": "manuale",
+    "nome": "WolmutiVigilaBackup_0.3.0-beta.1_manual_es.pdf",
+    "it": "Manual en español (PDF)",
+    "en": "Manual en español (PDF)",
+    "fr": "Manual en español (PDF)",
+    "pt": "Manual en español (PDF)",
+    "es": "Manual en español (PDF)",
+    "lingua": "es"
+   }
+  ]
+ }
+}

@@ -1,0 +1,162 @@
+
+
+<!doctype html>
+<html lang="it" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup da controllare · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="it-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menu">
+    <a href="it-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Inizio</a>
+    <a href="it-jobs.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clienti</a>
+    <a href="it-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Mail non riconosciute<b>1</b></a>
+    <hr>
+    <a href="it-log.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registro</a>
+    <a href="it-guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guida e video</a>
+    <a href="it-settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Impostazioni</a>
+    <a href="it-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Assistenza</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Questa è una demo con clienti inventati: puoi premere tutto, nulla viene salvato né inviato.</span><a class="btn" href="https://wolmuti.com/it/wolmuti-vigila-backup/">Scaricala da wolmuti.com</a></div>
+
+
+
+<div class="head"><div><a href="it-jobs.html" class="back">← Clienti e job</a><h1>Backup da controllare</h1></div></div>
+
+<form method="post" class="card pad form">
+  <label class="field"><span>Cliente</span><input name="client" value="Grafica Lunaria" list="clients" required>
+    <datalist id="clients"><option value="Studio Legale Aurora"><option value="Officine Bellomonte"><option value="Farmacia del Ponte"><option value="Grafica Lunaria"></datalist></label>
+  
+<label class="field"><span>Nome del job</span>
+<input type="text" name="name" value="Server Linux" placeholder="Server" required>
+</label>
+
+  
+<label class="field"><span>Computer (facoltativo)</span>
+<input type="text" name="host" value="srv-lunaria" placeholder="">
+</label>
+
+  
+<label class="field"><span>Sistema (facoltativo)</span>
+<input type="text" name="os" value="Debian 12" placeholder="">
+</label>
+
+  <label class="field"><span>Programma di backup</span><select name="software"><option value="">Riconosci da solo</option>
+    <option value="veeam">Veeam</option><option value="acronis">Acronis</option><option value="synology">Synology</option><option value="proxmox">Proxmox</option><option value="duplicati">Duplicati</option><option value="wsb">Windows Server Backup</option><option value="generic" selected>Altro</option></select></label>
+
+  <h2 class="wide">Come riconoscere la mail</h2>
+  <p class="sub wide">Compila almeno un campo. Se ne compili più di uno devono valere tutti.</p>
+  
+<label class="field wide"><span>Mittenti</span><textarea name="senders" rows="2">srv-lunaria@example.com</textarea>
+<small>Uno per riga. Con *@cliente.it accetti tutti gli indirizzi del dominio.</small></label>
+
+  
+<label class="field wide"><span>L&#39;oggetto contiene</span><textarea name="subject_contains" rows="2"></textarea>
+<small>Uno per riga.</small></label>
+
+  
+<label class="field wide"><span>Il testo contiene</span><textarea name="body_contains" rows="2"></textarea>
+<small>Uno per riga.</small></label>
+
+
+  <h2 class="wide">Quando deve arrivare</h2>
+  <div class="wide stack">
+    
+<label class="check"><input type="radio" name="when" value="daily" checked><span>Ogni giorno</span></label>
+
+    
+<label class="check"><input type="radio" name="when" value="weekdays"><span>Dal lunedì al venerdì</span></label>
+
+    
+<label class="check"><input type="radio" name="when" value="days"><span>Solo nei giorni scelti</span></label>
+
+    <div class="actions indent">
+<label class="check"><input type="checkbox" name="day_mon" value="1" checked><span>lun</span></label>
+
+<label class="check"><input type="checkbox" name="day_tue" value="1" checked><span>mar</span></label>
+
+<label class="check"><input type="checkbox" name="day_wed" value="1" checked><span>mer</span></label>
+
+<label class="check"><input type="checkbox" name="day_thu" value="1" checked><span>gio</span></label>
+
+<label class="check"><input type="checkbox" name="day_fri" value="1" checked><span>ven</span></label>
+
+<label class="check"><input type="checkbox" name="day_sat" value="1" checked><span>sab</span></label>
+
+<label class="check"><input type="checkbox" name="day_sun" value="1" checked><span>dom</span></label>
+</div>
+    
+<label class="check"><input type="radio" name="when" value="hours"><span>Almeno una ogni tot ore</span></label>
+
+    
+<label class="check"><input type="radio" name="when" value="never"><span>Non controllare le mail mancanti</span></label>
+
+  </div>
+  
+<label class="field"><span>Entro le</span>
+<input type="time" name="deadline" value="07:30" placeholder="">
+</label>
+
+  
+<label class="field"><span>Tolleranza (minuti)</span>
+<input type="number" name="tolerance" value="30" placeholder="">
+</label>
+
+  
+<label class="field"><span>Ore, se controlli ogni tot ore</span>
+<input type="number" name="every_hours" value="24" placeholder="">
+</label>
+
+
+  <details class="wide"><summary>Parole che decidono l&#39;esito</summary>
+    <p class="sub">Servono solo se il programma non capisce da solo l&#39;esito delle mail.</p><div class="form">
+    
+<label class="field wide"><span>Fallito</span><textarea name="words_failed" rows="2"></textarea>
+<small>Uno per riga.</small></label>
+
+    
+<label class="field wide"><span>Attenzione</span><textarea name="words_warning" rows="2"></textarea>
+<small>Uno per riga.</small></label>
+
+    
+<label class="field wide"><span>OK</span><textarea name="words_ok" rows="2"></textarea>
+<small>Uno per riga.</small></label>
+</div>
+  </details>
+  <div class="wide stack">
+    
+<label class="check"><input type="checkbox" name="enabled" value="1" checked><span>Controllo attivo</span></label>
+
+    <p class="sub">Se elimini il job lo storico delle mail resta nell&#39;archivio, ma non si vede più.</p>
+    <div class="actions">
+  <button class="btn primary" type="submit">Salva</button>
+  
+  <details class="danger"><summary class="btn">Elimina…</summary>
+    <button class="btn delete" type="submit" name="delete" value="1" formnovalidate>Sì, elimina</button></details>
+  
+</div>
+  </div>
+</form>
+
+</main>
+<footer class="foot">
+  <span>Versione 0.3.0-beta.1</span>
+  <a href="it-settings.html#program">Cerca aggiornamenti</a>
+  <form method="get" data-demo="language"><label for="language">Lingua</label>
+    <select id="language" name="code"><option value="it" lang="it" selected>Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option></select>
+    <input type="hidden" name="next" value="/edit-job?key=grafica-lunaria/server-linux"><button type="submit">Applica</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

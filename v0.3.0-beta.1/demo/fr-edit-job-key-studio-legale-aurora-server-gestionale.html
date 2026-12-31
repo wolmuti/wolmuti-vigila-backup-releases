@@ -1,0 +1,162 @@
+
+
+<!doctype html>
+<html lang="fr" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sauvegarde à contrôler · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="fr-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menu">
+    <a href="fr-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Accueil</a>
+    <a href="fr-jobs.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clients</a>
+    <a href="fr-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>E-mails non reconnus<b>1</b></a>
+    <hr>
+    <a href="fr-log.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</a>
+    <a href="fr-guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guide et vidéos</a>
+    <a href="fr-settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Réglages</a>
+    <a href="fr-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Assistance</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Ceci est une démo avec des clients inventés : vous pouvez tout essayer, rien n&#x27;est enregistré ni envoyé.</span><a class="btn" href="https://wolmuti.com/fr/wolmuti-vigila-backup-fr/">Téléchargez-la sur wolmuti.com</a></div>
+
+
+
+<div class="head"><div><a href="fr-jobs.html" class="back">← Clients et tâches</a><h1>Sauvegarde à contrôler</h1></div></div>
+
+<form method="post" class="card pad form">
+  <label class="field"><span>Client</span><input name="client" value="Studio Legale Aurora" list="clients" required>
+    <datalist id="clients"><option value="Studio Legale Aurora"><option value="Officine Bellomonte"><option value="Farmacia del Ponte"><option value="Grafica Lunaria"></datalist></label>
+  
+<label class="field"><span>Nom de la tâche</span>
+<input type="text" name="name" value="Server gestionale" placeholder="Server" required>
+</label>
+
+  
+<label class="field"><span>Ordinateur (facultatif)</span>
+<input type="text" name="host" value="SRV-AURORA" placeholder="">
+</label>
+
+  
+<label class="field"><span>Système (facultatif)</span>
+<input type="text" name="os" value="Windows Server 2022" placeholder="">
+</label>
+
+  <label class="field"><span>Logiciel de sauvegarde</span><select name="software"><option value="">Reconnaître automatiquement</option>
+    <option value="veeam" selected>Veeam</option><option value="acronis">Acronis</option><option value="synology">Synology</option><option value="proxmox">Proxmox</option><option value="duplicati">Duplicati</option><option value="wsb">Windows Server Backup</option><option value="generic">Autre</option></select></label>
+
+  <h2 class="wide">Comment reconnaître l&#39;e-mail</h2>
+  <p class="sub wide">Remplissez au moins un champ. Si vous en remplissez plusieurs, tous doivent correspondre.</p>
+  
+<label class="field wide"><span>Expéditeurs</span><textarea name="senders" rows="2">srv-aurora@example.com</textarea>
+<small>Un par ligne. Avec *@client.fr vous acceptez toutes les adresses du domaine.</small></label>
+
+  
+<label class="field wide"><span>L&#39;objet contient</span><textarea name="subject_contains" rows="2"></textarea>
+<small>Un par ligne.</small></label>
+
+  
+<label class="field wide"><span>Le texte contient</span><textarea name="body_contains" rows="2"></textarea>
+<small>Un par ligne.</small></label>
+
+
+  <h2 class="wide">Quand il doit arriver</h2>
+  <div class="wide stack">
+    
+<label class="check"><input type="radio" name="when" value="daily" checked><span>Chaque jour</span></label>
+
+    
+<label class="check"><input type="radio" name="when" value="weekdays"><span>Du lundi au vendredi</span></label>
+
+    
+<label class="check"><input type="radio" name="when" value="days"><span>Seulement les jours choisis</span></label>
+
+    <div class="actions indent">
+<label class="check"><input type="checkbox" name="day_mon" value="1" checked><span>lun</span></label>
+
+<label class="check"><input type="checkbox" name="day_tue" value="1" checked><span>mar</span></label>
+
+<label class="check"><input type="checkbox" name="day_wed" value="1" checked><span>mer</span></label>
+
+<label class="check"><input type="checkbox" name="day_thu" value="1" checked><span>jeu</span></label>
+
+<label class="check"><input type="checkbox" name="day_fri" value="1" checked><span>ven</span></label>
+
+<label class="check"><input type="checkbox" name="day_sat" value="1" checked><span>sam</span></label>
+
+<label class="check"><input type="checkbox" name="day_sun" value="1" checked><span>dim</span></label>
+</div>
+    
+<label class="check"><input type="radio" name="when" value="hours"><span>Au moins un toutes les quelques heures</span></label>
+
+    
+<label class="check"><input type="radio" name="when" value="never"><span>Ne pas contrôler les e-mails manquants</span></label>
+
+  </div>
+  
+<label class="field"><span>Avant</span>
+<input type="time" name="deadline" value="07:30" placeholder="">
+</label>
+
+  
+<label class="field"><span>Tolérance (minutes)</span>
+<input type="number" name="tolerance" value="30" placeholder="">
+</label>
+
+  
+<label class="field"><span>Heures, si vous contrôlez toutes les quelques heures</span>
+<input type="number" name="every_hours" value="24" placeholder="">
+</label>
+
+
+  <details class="wide"><summary>Mots qui décident du résultat</summary>
+    <p class="sub">Utiles seulement si le programme ne comprend pas seul le résultat des e-mails.</p><div class="form">
+    
+<label class="field wide"><span>Échec</span><textarea name="words_failed" rows="2"></textarea>
+<small>Un par ligne.</small></label>
+
+    
+<label class="field wide"><span>Attention</span><textarea name="words_warning" rows="2"></textarea>
+<small>Un par ligne.</small></label>
+
+    
+<label class="field wide"><span>OK</span><textarea name="words_ok" rows="2"></textarea>
+<small>Un par ligne.</small></label>
+</div>
+  </details>
+  <div class="wide stack">
+    
+<label class="check"><input type="checkbox" name="enabled" value="1" checked><span>Contrôle actif</span></label>
+
+    <p class="sub">Si vous supprimez la tâche, l&#39;historique des e-mails reste dans l&#39;archive, mais n&#39;est plus visible.</p>
+    <div class="actions">
+  <button class="btn primary" type="submit">Enregistrer</button>
+  
+  <details class="danger"><summary class="btn">Supprimer…</summary>
+    <button class="btn delete" type="submit" name="delete" value="1" formnovalidate>Oui, supprimer</button></details>
+  
+</div>
+  </div>
+</form>
+
+</main>
+<footer class="foot">
+  <span>Version 0.3.0-beta.1</span>
+  <a href="fr-settings.html#program">Rechercher des mises à jour</a>
+  <form method="get" data-demo="language"><label for="language">Langue</label>
+    <select id="language" name="code"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr" selected>Français</option><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option></select>
+    <input type="hidden" name="next" value="/edit-job?key=studio-legale-aurora/server-gestionale"><button type="submit">Appliquer</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

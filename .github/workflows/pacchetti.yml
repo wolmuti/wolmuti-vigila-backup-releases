@@ -5,9 +5,9 @@ name: Pacchetti
 on:
   push:
     branches: [main]
-    paths: ["sorgente/**", ".github/workflows/pacchetti.yml"]
+    paths: ["sorgente/**", "!sorgente/sito/**", ".github/workflows/pacchetti.yml"]
   pull_request:
-    paths: ["sorgente/**", ".github/workflows/pacchetti.yml"]
+    paths: ["sorgente/**", "!sorgente/sito/**", ".github/workflows/pacchetti.yml"]
   workflow_dispatch:
 
 permissions:

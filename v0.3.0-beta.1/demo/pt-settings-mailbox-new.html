@@ -1,0 +1,89 @@
+
+
+<!doctype html>
+<html lang="pt" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixa de correio · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="pt-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menu">
+    <a href="pt-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Início</a>
+    <a href="pt-jobs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clientes</a>
+    <a href="pt-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Emails não reconhecidos<b>1</b></a>
+    <hr>
+    <a href="pt-log.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registo</a>
+    <a href="pt-guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guia e vídeos</a>
+    <a href="pt-settings.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Definições</a>
+    <a href="pt-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Assistência</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Esta é uma demo com clientes inventados: pode carregar em tudo, nada é guardado nem enviado.</span><a class="btn" href="https://wolmuti.com/pt/wolmuti-vigila-backup-pt/">Transfira-a de wolmuti.com</a></div>
+
+
+
+<div class="head"><div><a href="pt-settings.html" class="back">← Definições</a><h1>Caixa de correio</h1><p class="sub">O Wolmuti Vigila Backup só lê: não elimina, não move e não marca os emails como lidos.</p></div></div>
+
+<form method="post" class="card pad form">
+  <input type="hidden" name="original" value="">
+  
+<label class="field"><span>Servidor IMAP</span>
+<input type="text" name="host" value="" placeholder="imap.example.com" required>
+</label>
+
+  
+<label class="field"><span>Porta</span>
+<input type="number" name="port" value="993" placeholder="">
+<small>993 com ligação protegida, 143 sem.</small></label>
+
+  
+<label class="field"><span>Utilizador</span>
+<input type="text" name="username" value="" placeholder="backup@example.com" required>
+</label>
+
+  
+<label class="field"><span>Palavra-passe</span>
+<input type="password" name="password" value="" placeholder="" required autocomplete="new-password">
+<small>Com o Gmail é precisa uma palavra-passe de aplicação. É guardada cifrada neste computador.</small></label>
+
+  
+<label class="field"><span>Nome</span>
+<input type="text" name="name" value="" placeholder="">
+<small>Facultativo: serve para a reconhecer na lista.</small></label>
+
+  
+<label class="field wide"><span>Pastas a ler</span><textarea name="folders" rows="2">INBOX</textarea>
+<small>Um por linha.</small></label>
+
+  <div class="wide stack">
+    
+<label class="check"><input type="checkbox" name="ssl" value="1" checked><span>Ligação protegida (SSL/TLS)</span></label>
+
+    <div class="actions">
+  <button class="btn primary" type="submit">Guardar</button>
+  
+</div>
+  </div>
+</form>
+
+</main>
+<footer class="foot">
+  <span>Versão 0.3.0-beta.1</span>
+  <a href="pt-settings.html#program">Procurar atualizações</a>
+  <form method="get" data-demo="language"><label for="language">Idioma</label>
+    <select id="language" name="code"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt" selected>Português</option><option value="es" lang="es">Español</option></select>
+    <input type="hidden" name="next" value="/settings/mailbox/new"><button type="submit">Aplicar</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

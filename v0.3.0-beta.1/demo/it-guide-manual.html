@@ -1,0 +1,122 @@
+
+
+<!doctype html>
+<html lang="it" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuale · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="it-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menu">
+    <a href="it-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Inizio</a>
+    <a href="it-jobs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clienti</a>
+    <a href="it-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Mail non riconosciute<b>1</b></a>
+    <hr>
+    <a href="it-log.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registro</a>
+    <a href="it-guide.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guida e video</a>
+    <a href="it-settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Impostazioni</a>
+    <a href="it-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Assistenza</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Questa è una demo con clienti inventati: puoi premere tutto, nulla viene salvato né inviato.</span><a class="btn" href="https://wolmuti.com/it/wolmuti-vigila-backup/">Scaricala da wolmuti.com</a></div>
+
+
+
+<div class="head"><div><a href="it-guide.html" class="back">← Guida e video</a><h1>Manuale</h1></div></div>
+<article class="card pad manual"><p>Wolmuti Vigila Backup legge la casella dove arrivano le mail dei backup dei tuoi clienti e ti avvisa se un backup è fallito, se ha bisogno di attenzione o se la mail non è arrivata. Funziona su Windows, macOS e Linux, in cinque lingue.</p>
+<p class="note">Questa è una versione <strong>BETA gratuita</strong>: può contenere errori. Non affidarti solo a Wolmuti Vigila Backup: continua a controllare i backup nei programmi che li eseguono e prova ogni tanto a ripristinarli.</p>
+<h2>1. Installare</h2>
+<p>Scarica il programma solo da wolmuti.com: la pagina propone da sola il file giusto per il tuo computer. Accanto ai file trovi le impronte SHA-256, per controllare che lo scaricamento sia integro.</p>
+<h3>Windows</h3>
+<p>Per Windows 10 (dalla versione 1809), Windows 11 e Windows Server 2019 o successivi. Usa il file <code>Windows_x64_setup.exe</code>, oppure <code>Windows_arm64_setup.exe</code> se il computer ha un processore ARM: se sbagli, l&#39;installer te lo dice. Se compare «Windows ha protetto il PC» premi Ulteriori informazioni, poi Esegui comunque: il programma non è ancora firmato digitalmente. Dopo l&#39;installazione parte da solo con il computer, anche se nessuno ha effettuato l&#39;accesso.</p>
+<h3>macOS</h3>
+<p>Per macOS 13 o successivo: un solo file, <code>macOS_universal.dmg</code>, per tutti i Mac. Aprilo, trascina il programma su Applicazioni e aprilo da lì. La prima volta macOS può bloccarlo: vai in Impostazioni di Sistema, Privacy e sicurezza, scorri in basso e premi <strong>Apri comunque</strong>. Da quel momento parte quando accedi al Mac.</p>
+<h3>Linux</h3>
+<p>Per distribuzioni con systemd: Ubuntu 22.04, Debian 12, Fedora, Rocky e AlmaLinux 9, o successive. I file <code>x64</code> sono per i processori Intel e AMD, <code>arm64</code> per quelli ARM.</p>
+<ul>
+<li>Ubuntu, Debian e Mint: <code>sudo apt install ./nome-del-file.deb</code></li>
+<li>Fedora, Rocky e AlmaLinux: <code>sudo dnf install ./nome-del-file.rpm</code></li>
+</ul>
+<p>Il programma diventa un servizio con un suo utente, senza permessi da amministratore. Stato: <code>systemctl status vigila-backup</code>.</p>
+<h3>Versione portatile</h3>
+<p>Per Windows e Linux. Estrai l&#39;archivio in una cartella e avvia <code>vigila.exe</code> (su Linux <code>vigila</code>). Controlla i backup solo finché la finestra resta aperta e tiene i dati accanto al programma, nella cartella <code>Vigila Backup - dati</code>.</p>
+<h3>Primo avvio</h3>
+<p>Si usa dal browser, all&#39;indirizzo <code>http://localhost:8420</code>: lo apri anche dal menu Start, dalle Applicazioni o dall&#39;elenco dei programmi. Leggi e accetta le condizioni. La lingua si cambia in basso a destra, il tema chiaro o scuro in <strong>Impostazioni</strong>.</p>
+<p>Vuoi vedere com&#39;è prima di configurarlo? Premi <strong>Guarda prima un esempio</strong>: clienti e mail sono inventati e spariscono con <strong>Torna ai tuoi dati</strong>.</p>
+<h2>2. Collegare la casella</h2>
+<p>In <strong>Impostazioni</strong> premi <strong>Aggiungi casella</strong> e scrivi server, utente e password. Quando salvi, il programma prova subito l&#39;accesso e ti dice se funziona. Puoi collegare quante caselle vuoi.</p>
+<ul>
+<li><strong>Gmail e Google Workspace</strong>: server <code>imap.gmail.com</code>, con una password per le app.</li>
+<li><strong>Microsoft 365</strong>: non è ancora supportato, perché Microsoft non accetta più l&#39;accesso con la sola password. Per ora inoltra le mail dei backup a una casella di un altro fornitore.</li>
+<li><strong>Altri fornitori</strong>: usa il server IMAP che ti indicano loro.</li>
+</ul>
+<p>Il programma legge soltanto: non cancella, non sposta e non segna le mail come lette. La prima volta legge gli ultimi 7 giorni.</p>
+<p>Se per mezz&#39;ora una casella non si riesce a leggere, ricevi un avviso: senza mail nessuno può sapere come vanno i backup.</p>
+<h2>3. Scegliere i backup da controllare</h2>
+<p>Ogni backup da controllare è un <strong>job</strong>. Il modo più rapido è partire da una mail già arrivata: in <strong>Mail non riconosciute</strong> premi <strong>Crea un job da questa mail</strong> e trovi già compilati mittente, oggetto e programma. Controlla che l&#39;oggetto non contenga parti che cambiano ogni giorno, come date o numeri.</p>
+<ul>
+<li><strong>Come riconoscere la mail</strong>: mittente, testo dell&#39;oggetto o testo della mail. Se compili più campi devono valere tutti. Con <code>*@cliente.it</code> accetti tutti gli indirizzi di quel dominio.</li>
+<li><strong>Quando deve arrivare</strong>: ogni giorno, dal lunedì al venerdì, nei giorni che scegli, oppure almeno una ogni tot ore. Se entro l&#39;orario più la tolleranza la mail non c&#39;è, parte l&#39;avviso.</li>
+<li><strong>Parole che decidono l&#39;esito</strong>: servono solo se il programma non capisce da solo se un backup è riuscito.</li>
+</ul>
+<h3>Programmi riconosciuti</h3>
+<p>Veeam, Acronis, Synology, Proxmox, Duplicati e Windows Server Backup. Per tutti gli altri, compresi gli script, il programma cerca nella mail parole come «fallito», «errore» o «completato», in cinque lingue.</p>
+<h2>4. Ricevere gli avvisi</h2>
+<p>In <strong>Impostazioni</strong> scegli dove riceverli: <strong>email</strong>, <strong>Telegram</strong> o <strong>Microsoft Teams</strong>, anche insieme. Per ogni canale decidi quali avvisi mandare. Poi premi <strong>Invia notifica di prova</strong>.</p>
+<p>In <strong>Generali</strong> decidi ogni quanto ripetere l&#39;avviso se il problema resta e a che ora ricevere il riepilogo dei backup da controllare.</p>
+<p class="note">Attiva <strong>Rapporto giornaliero</strong>: è un messaggio che arriva ogni giorno anche se va tutto bene. Se un giorno manca, il computer che controlla i backup è spento, senza rete o fermo, e non può avvisarti in altro modo.</p>
+<h2>5. Usarlo ogni giorno</h2>
+<p>La pagina <strong>Inizio</strong> mette in alto ciò che ha bisogno di te: rosso per i backup falliti e le mail mancanti, arancione per quelli da controllare, verde per quelli riusciti. Accanto al colore c&#39;è sempre la parola.</p>
+<p>Apri un backup per leggere la mail originale e lo storico. Con <strong>Preso in carico</strong> fermi i promemoria di quel problema; con <strong>Silenzia 24 ore</strong> fermi tutti i suoi avvisi per un giorno.</p>
+<p>In <strong>Clienti</strong> trovi tutti i job con gli ultimi 14 esiti e un campo per cercare. In <strong>Registro</strong> vedi tutti gli avvisi e quelli che non è stato possibile inviare.</p>
+<h2>6. Dati e sicurezza</h2>
+<p>Mail, storico, configurazione e password restano sul tuo computer. Le password sono cifrate, ma la chiave è sullo stesso computer, perché il programma deve leggere la posta da solo: proteggi il computer e le sue copie di sicurezza. L&#39;archivio delle mail non è cifrato.</p>
+<p>Dove sono i dati:</p>
+<ul>
+<li><strong>Windows</strong>: <code>C:\ProgramData\Vigila Backup</code>, accessibile solo agli amministratori</li>
+<li><strong>macOS</strong>: <code>Libreria/Application Support/Vigila Backup</code>, nella tua cartella Inizio</li>
+<li><strong>Linux</strong>: <code>/var/lib/vigila-backup</code></li>
+</ul>
+<p>Per salvare tutto, ferma il programma e copia l&#39;intera cartella: servono sia <code>config.yaml</code> sia <code>vigila.key</code>. Per portare i dati in un altro programma premi <strong>Esporta i dati</strong> in <strong>Impostazioni</strong>.</p>
+<h3>Aprirlo da altri computer</h3>
+<p>All&#39;inizio la pagina si apre solo dal computer dove è installato, e chiunque usi quel computer può aprirla. Per aggiungere una password, o per raggiungerla dalla rete, modifica la parte <code>web</code> del file <code>config.yaml</code> e riavvia il programma: con <code>host: 0.0.0.0</code> nome utente e password sono obbligatori. Il collegamento non è cifrato: usalo solo in una rete fidata o attraverso una VPN.</p>
+<h2>7. Aggiornare, fermare e disinstallare</h2>
+<p><strong>Aggiornare</strong>: scarica la nuova versione da wolmuti.com e installala sopra la vecchia. Configurazione e storico restano, e prima di cambiare il formato dell&#39;archivio il programma ne fa una copia. Su Windows, se la nuova versione non parte, l&#39;installer rimette quella di prima. Il programma controlla una volta al giorno se c&#39;è una versione nuova, ma non si aggiorna da solo.</p>
+<p>Su Mac, se avevi la 0.2.0, dopo l&#39;aggiornamento sposta nel Cestino la vecchia app <code>Vigila Backup</code>: ora si chiama <code>Wolmuti Vigila Backup</code>.</p>
+<p><strong>Disinstallare</strong>:</p>
+<ul>
+<li><strong>Windows</strong>: Impostazioni, App, Wolmuti Vigila Backup, Disinstalla. Ti chiede se eliminare anche i dati.</li>
+<li><strong>macOS</strong>: in <strong>Impostazioni</strong> premi <strong>Ferma Wolmuti Vigila Backup</strong>, poi trascina l&#39;app nel Cestino. Per eliminare anche i dati, cancella la cartella indicata sopra.</li>
+<li><strong>Linux</strong>: <code>sudo apt remove vigila-backup</code> conserva i dati, <code>sudo apt purge vigila-backup</code> li elimina. Su Fedora e simili <code>sudo dnf remove vigila-backup</code> li conserva: per eliminarli cancella la cartella indicata sopra.</li>
+</ul>
+<h2>8. Che cosa non è ancora stato provato</h2>
+<ul>
+<li>Le mail vere dei singoli programmi di backup: il riconoscimento è stato provato su esempi. Controlla i primi esiti a mano.</li>
+<li>L&#39;installazione su computer diversi da quelli usati per le prove automatiche.</li>
+<li>Un uso prolungato con molte caselle e molti clienti.</li>
+</ul>
+<h2>9. Assistenza</h2>
+<p>In <strong>Assistenza</strong> puoi scrivere a wolmuti direttamente dal programma. Con <strong>Vedi che cosa invio</strong> leggi tutto ciò che parte prima di inviarlo. Il registro degli errori parte solo se lo scegli. Oppure scrivi a <strong>support@wolmuti.com</strong>.</p>
+<p>© 2026 Fly System di Toto Alex – wolmuti. I nomi di altri prodotti sono citati solo per indicare la compatibilità e appartengono ai rispettivi titolari. Wolmuti non è collegata a loro né approvata da loro.</p></article>
+
+</main>
+<footer class="foot">
+  <span>Versione 0.3.0-beta.1</span>
+  <a href="it-settings.html#program">Cerca aggiornamenti</a>
+  <form method="get" data-demo="language"><label for="language">Lingua</label>
+    <select id="language" name="code"><option value="it" lang="it" selected>Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option></select>
+    <input type="hidden" name="next" value="/guide/manual"><button type="submit">Applica</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>
