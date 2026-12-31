@@ -177,9 +177,13 @@ add_action('wp_footer', function () {
 		x.setAttribute('aria-label', b.dataset.chiudi);
 		x.addEventListener('click', function () { d.close(); });
 		f.src = b.dataset.demo;
-		f.addEventListener('load', function () {
+		/* Si controlla spesso invece di aspettare «load»: con una rete lenta si può premere un collegamento prima che la schermata sia completa. */
+		var visto = null, controllo = setInterval(prepara, 40);
+		f.addEventListener('load', prepara);
+		function prepara() {
 			var w = f.contentWindow, doc = f.contentDocument;
-			if (!doc) return;
+			if (!doc || doc === visto || doc.URL === 'about:blank') return;
+			visto = doc;
 			/* Dentro la demo si cambia pagina senza lasciare tracce nella cronologia: così Indietro chiude subito la finestra. */
 			function vai(indirizzo) { w.location.replace(new URL(indirizzo, doc.baseURI).href); }
 			doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.close(); });
@@ -202,9 +206,10 @@ add_action('wp_footer', function () {
 				e.stopImmediatePropagation();
 				vai(dove);
 			}, true);
-		});
+		}
 		function indietro() { d.close(); }
 		d.addEventListener('close', function () {
+			clearInterval(controllo);
 			window.removeEventListener('popstate', indietro);
 			if (history.state && history.state.vbDemo) history.back();
 			document.documentElement.style.overflow = prima;
