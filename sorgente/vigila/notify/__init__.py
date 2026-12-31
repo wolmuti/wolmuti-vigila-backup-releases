@@ -9,13 +9,13 @@ from dataclasses import dataclass, field
 from email.message import EmailMessage
 from html import escape
 
-from .. import __version__
+from .. import __version__, errors
 from ..config import Channel
 from ..net import tls_context
 
 log = logging.getLogger(__name__)
 
-SIGNATURE = f"Vigila Backup {__version__} BETA · by wolmuti · wolmuti.com"
+SIGNATURE = f"Wolmuti Vigila Backup {__version__} BETA · wolmuti.com"
 
 # kind -> event name used in the channel's `events` filter
 KIND_EVENT = {
@@ -25,21 +25,27 @@ KIND_EVENT = {
     "digest": "warning",
     "resolved": "resolved",
     "unmatched": "failed",
-    "test": "test",
+    # always sent: they concern the program itself or were asked for
+    "test": None,
+    "mailbox": None,
+    "mailbox_ok": None,
+    "report": None,
 }
-COLORS = {"failed": "#DC2626", "missing": "#DC2626", "unmatched": "#DC2626", "warning": "#CA8A04",
-          "digest": "#CA8A04", "resolved": "#16A34A", "test": "#1D4ED8"}
+RED, YELLOW, GREEN, BLUE = "#A32A15", "#8A3A00", "#1F7A4D", "#155C96"
+COLORS = {"failed": RED, "missing": RED, "unmatched": RED, "mailbox": RED, "warning": YELLOW, "digest": YELLOW,
+          "resolved": GREEN, "mailbox_ok": GREEN, "test": BLUE, "report": BLUE}
 TEAMS_STYLE = {"failed": "attention", "missing": "attention", "unmatched": "attention", "warning": "warning",
-               "digest": "warning", "resolved": "good", "test": "accent"}
+               "digest": "warning", "resolved": "good", "test": "accent", "report": "accent",
+               "mailbox": "attention", "mailbox_ok": "good"}
 
 
 @dataclass
 class Alert:
-    kind: str                 # failed | missing | warning | digest | resolved | unmatched | test
+    kind: str                 # failed | missing | warning | digest | resolved | unmatched | test | mailbox | mailbox_ok | report
     title: str
     lines: list[str] = field(default_factory=list)
     link: str | None = None
-    link_label: str = "Vigila Backup"
+    link_label: str = "Wolmuti Vigila Backup"
     job_key: str | None = None
 
     def text(self) -> str:
@@ -50,8 +56,10 @@ class Alert:
 
 
 def _post_json(url: str, payload: dict, timeout: int = 20) -> None:
+    if not url.startswith("https://"):
+        raise ValueError("https://")
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout, context=tls_context()) as resp:  # noqa: S310 - URL comes from the admin's config
+    with urllib.request.urlopen(req, timeout=timeout, context=tls_context()) as resp:  # nosec B310 - https only
         if resp.status >= 300:
             raise RuntimeError(f"HTTP {resp.status}")
 
@@ -62,15 +70,15 @@ def send_email(opts: dict, alert: Alert) -> None:
     msg["From"] = opts["from"]
     msg["To"] = ", ".join(opts["to"])
     msg.set_content(f"{alert.text()}\n\n-- \n{SIGNATURE}\n")
-    color = COLORS.get(alert.kind, "#0F172A")
+    color = COLORS.get(alert.kind, "#0B1F3A")
     body = "".join(f"<p style='margin:4px 0'>{escape(line)}</p>" for line in alert.lines)
-    link = (f"<p style='margin-top:16px'><a href='{escape(alert.link)}' style='color:#1D4ED8'>"
+    link = (f"<p style='margin-top:16px'><a href='{escape(alert.link)}' style='color:#155C96'>"
             f"{escape(alert.link_label)}</a></p>") if alert.link else ""
     msg.add_alternative(
-        f"<div style='font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#0F172A'>"
+        f"<div style='font-family:Inter,Segoe UI,Arial,sans-serif;font-size:14px;color:#0B1F3A'>"
         f"<div style='border-top:4px solid {color};padding-top:10px;font-weight:700;color:{color}'>"
         f"{escape(alert.title)}</div>{body}{link}"
-        f"<p style='margin-top:20px;font-size:12px;color:#475569'>{SIGNATURE}</p></div>",
+        f"<p style='margin-top:20px;font-size:12px;color:#4F5B70'>{SIGNATURE}</p></div>",
         subtype="html",
     )
     host, port = opts["smtp_host"], int(opts.get("smtp_port", 587))
@@ -117,16 +125,25 @@ def send_teams(opts: dict, alert: Alert) -> None:
 SENDERS = {"email": send_email, "telegram": send_telegram, "teams": send_teams}
 
 
-def dispatch(channels: list[Channel], alert: Alert) -> list[str]:
+def wants(channel: Channel, kind: str) -> bool:
+    event = KIND_EVENT.get(kind, kind)
+    return event is None or event in channel.events
+
+
+def dispatch(channels: list[Channel], alert: Alert, lang: str = "en") -> list[str]:
     """Send to every channel subscribed to this kind of alert. Returns error messages."""
-    event = KIND_EVENT.get(alert.kind, alert.kind)
-    errors = []
+    failed = []
     for ch in channels:
-        if event != "test" and event not in ch.events:
+        if not wants(ch, alert.kind):
             continue
         try:
             SENDERS[ch.type](ch.options, alert)
         except Exception as exc:  # noqa: BLE001 - one broken channel must not stop the others
             log.exception("notification via %s failed", ch.name)
-            errors.append(f"{ch.name}: {exc}")
-    return errors
+            # the address of a webhook or a bot is a secret: never show or save it
+            detail = str(exc)
+            for key in ("bot_token", "webhook_url", "password"):
+                if ch.options.get(key):
+                    detail = detail.replace(str(ch.options[key]), "***")
+            failed.append(f"{ch.name}: {errors.explain(lang, {'kind': errors.kind_of(exc), 'detail': detail})}")
+    return failed

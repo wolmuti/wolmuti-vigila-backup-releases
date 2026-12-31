@@ -1,0 +1,364 @@
+# Prova il codice, compila Wolmuti Vigila Backup per Windows, macOS e Linux (x64 e ARM), prova installazione,
+# aggiornamento dalla 0.2.0 e rimozione di ogni pacchetto, cerca virus e raccoglie i file.
+name: Pacchetti
+
+on:
+  push:
+    branches: [main]
+    paths: ["sorgente/**", ".github/workflows/pacchetti.yml"]
+  pull_request:
+    paths: ["sorgente/**", ".github/workflows/pacchetti.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pacchetti-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VIGILA_WOLMUTI_API: http://127.0.0.1:9
+
+defaults:
+  run: { working-directory: sorgente }
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14", cache: pip, cache-dependency-path: sorgente/pyproject.toml }
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  sicurezza:
+    uses: ./.github/workflows/sicurezza.yml
+
+  precedente:   # la 0.2.0-beta.1, per provare l'aggiornamento
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: windows, runner: windows-latest }
+          - { nome: linux, runner: ubuntu-latest, container: "almalinux:9" }
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/cache@v5
+        id: c
+        with: { path: vecchia, key: "precedente-${{ matrix.nome }}-4fa16f7" }
+      - uses: actions/checkout@v7
+        if: steps.c.outputs.cache-hit != 'true'
+        with: { ref: 4fa16f72f0d4123a5871065431345444fbf6a216, path: src }
+      - if: steps.c.outputs.cache-hit != 'true' && matrix.nome == 'windows'
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Compila la 0.2.0 per Windows
+        if: steps.c.outputs.cache-hit != 'true' && matrix.nome == 'windows'
+        working-directory: src
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
+          pip install ".[build]"
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          New-Item -ItemType Directory -Force dist/legal | Out-Null
+          Copy-Item legal/*.txt dist/legal
+          & $iscc /Qp "/DVersione=0.2.0-beta.1" pacchetti\windows\installer.iss
+          New-Item -ItemType Directory ..\vecchia | Out-Null
+          Copy-Item dist\uscita\*-setup.exe ..\vecchia\vecchia-setup.exe
+      - name: Compila la 0.2.0 per Linux
+        if: steps.c.outputs.cache-hit != 'true' && matrix.nome == 'linux'
+        working-directory: src
+        env: { NFPM: 2.43.4 }
+        run: |
+          dnf install -y python3.12 python3.12-pip binutils
+          python3.12 -m venv /tmp/v && . /tmp/v/bin/activate
+          pip install ".[build]"
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+          rpm -i "https://github.com/goreleaser/nfpm/releases/download/v$NFPM/nfpm-$NFPM-1.x86_64.rpm"
+          mkdir -p ../vecchia && chmod 755 pacchetti/linux/*.sh
+          VERSIONE=0.2.0-beta.1 nfpm package -f pacchetti/linux/nfpm.yaml -p deb -t ../vecchia/vecchia.deb
+          VERSIONE=0.2.0-beta.1 nfpm package -f pacchetti/linux/nfpm.yaml -p rpm -t ../vecchia/vecchia.rpm
+      - uses: actions/upload-artifact@v6
+        with: { name: "vecchia-${{ matrix.nome }}", path: vecchia/*, if-no-files-found: error, retention-days: 3 }
+
+  windows:
+    needs: precedente
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: x64, runner: windows-latest }
+          - { nome: arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults: { run: { shell: pwsh, working-directory: sorgente } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14", cache: pip, cache-dependency-path: sorgente/pyproject.toml }
+      - name: Compila
+        run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
+          pip install --only-binary=:all: --no-binary=vigila ".[build]"
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+      - name: Installer e versione portatile
+        run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
+          $v = [regex]::Match((Get-Content vigila/__init__.py -Raw), '"(.+)"').Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          New-Item -ItemType Directory -Force dist/legal, dist/uscita, dist/portatile | Out-Null
+          foreach ($f in Get-ChildItem legal/COND*.txt) {
+            Get-Content $f -Encoding utf8 | Set-Content "dist/legal/$($f.Name)" -Encoding utf8BOM
+          }
+          & $iscc /Qp "/DVersione=$v" "/DProcessore=${{ matrix.nome }}" pacchetti\windows\installer.iss
+          # una versione che non parte, per provare che torna quella di prima
+          Copy-Item dist/vigila dist/guasta -Recurse
+          Remove-Item dist/guasta/_internal/python3*.dll, dist/guasta/_internal/base_library.zip
+          & $iscc /Qp "/DVersione=9.9.9-beta.1" "/DProcessore=${{ matrix.nome }}" "/DCartella=dist\guasta" /Odist\prove /Fguasta pacchetti\windows\installer.iss
+          # la versione per l'altro processore
+          $altro = @{ x64 = "arm64"; arm64 = "x64" }["${{ matrix.nome }}"]
+          & $iscc /Qp "/DVersione=$v" "/DProcessore=$altro" /Odist\prove /Fsbagliata pacchetti\windows\installer.iss
+          $p = "dist/portatile/Wolmuti Vigila Backup"
+          Copy-Item dist/vigila $p -Recurse
+          Copy-Item pacchetti/PORTATILE.txt "$p/portable.txt"
+          Copy-Item legal/LICENZA-LICENSE.txt, THIRD-PARTY.txt $p
+          Compress-Archive $p "dist/uscita/WolmutiVigilaBackup_${v}_Windows_${{ matrix.nome }}_portable.zip"
+      - name: Prova il programma
+        run: python pacchetti/prova.py dist/vigila/vigila.exe --rete
+      - uses: actions/download-artifact@v7
+        with: { name: vecchia-windows, path: sorgente/dist/vecchia }
+      - name: Prova installazione, aggiornamento e disinstallazione
+        run: ./pacchetti/windows/prova-installer.ps1
+      - name: Prova la versione portatile
+        run: |
+          $ErrorActionPreference = "Stop"
+          Expand-Archive dist/uscita/*_portable.zip $env:TEMP/portatile
+          $dir = "$env:TEMP\portatile\Wolmuti Vigila Backup"
+          $p = Start-Process "$dir\vigila.exe" -PassThru
+          foreach ($i in 1..40) { try { Invoke-RestMethod http://localhost:8420/health; $ok = $true; break } catch { Start-Sleep 1 } }
+          if (-not $ok) { throw "Non risponde" }
+          if (-not (Test-Path "$dir\Vigila Backup - dati\config.yaml")) { throw "Dati fuori posto" }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v6
+        with: { name: "windows-${{ matrix.nome }}", path: sorgente/dist/uscita/*, if-no-files-found: error }
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env: { PYTHON: 3.14.11 }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Python per tutti e due i processori
+        run: |
+          curl -fsSLo /tmp/python.pkg "https://www.python.org/ftp/python/$PYTHON/python-$PYTHON-macos11.pkg"
+          pkgutil --check-signature /tmp/python.pkg | grep "Python Software Foundation"
+          sudo installer -pkg /tmp/python.pkg -target /
+          "/Library/Frameworks/Python.framework/Versions/${PYTHON%.*}/bin/python3" -m venv /tmp/v
+      - name: Compila
+        run: |
+          . /tmp/v/bin/activate
+          pip install ".[build]" delocate
+          bash pacchetti/macos-universale.sh
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+          codesign --verify --deep "dist/Wolmuti Vigila Backup.app"
+          # ogni parte del programma deve funzionare su Intel e su Apple Silicon
+          find "dist/Wolmuti Vigila Backup.app" -type f \( -name "*.so" -o -name "*.dylib" -o -name vigila -o -name Python \) | while read -r f; do
+            lipo "$f" -verify_arch x86_64 arm64 || { echo "Un solo processore: $f"; exit 1; }
+          done
+      - name: Immagine disco e zip
+        run: |
+          v=$(sed -n 's/.*"\(.*\)".*/\1/p' vigila/__init__.py)
+          app="Wolmuti Vigila Backup.app"
+          mkdir -p dist/dmg dist/uscita
+          ditto "dist/$app" "dist/dmg/$app"
+          ln -s /Applications dist/dmg/Applications
+          cp legal/LICENZA-LICENSE.txt THIRD-PARTY.txt dist/dmg/
+          for i in 1 2 3; do
+            hdiutil create -volname "Wolmuti Vigila Backup BETA" -srcfolder dist/dmg -format UDZO -ov "dist/uscita/WolmutiVigilaBackup_${v}_macOS_universal.dmg" && break
+            sleep 10
+          done
+          ditto -c -k --keepParent "dist/$app" "dist/uscita/WolmutiVigilaBackup_${v}_macOS_universal.zip"
+      - uses: actions/upload-artifact@v6
+        with: { name: macos, path: sorgente/dist/uscita/*, if-no-files-found: error }
+
+  prova-macos:
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: macos, path: sorgente/file }
+      - name: Prova il programma
+        run: |
+          hdiutil attach file/*.dmg -mountpoint /tmp/vigila -nobrowse
+          ditto "/tmp/vigila/Wolmuti Vigila Backup.app" "/Applications/Wolmuti Vigila Backup.app"
+          hdiutil detach /tmp/vigila
+          python3 pacchetti/prova.py "/Applications/Wolmuti Vigila Backup.app/Contents/MacOS/vigila" --rete
+      - name: Prova installazione, avvio automatico, aggiornamento e chiusura
+        run: bash pacchetti/prova-macos.sh
+      - name: Diagnosi
+        if: failure()
+        run: |
+          ps axo pid,ppid,etime,stat,command | grep -iE "vigila|osascript|/open" | grep -v grep || true
+          ls -l "$HOME/Library/LaunchAgents" || true
+          launchctl print "gui/$(id -u)/com.wolmuti.vigilabackup" || true
+          tail -50 "$HOME/Library/Application Support/Vigila Backup/logs/vigila.log" || true
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: x64, runner: ubuntu-latest, deb: amd64, rpm: x86_64 }
+          - { nome: arm64, runner: ubuntu-24.04-arm, deb: arm64, rpm: aarch64 }
+    runs-on: ${{ matrix.runner }}
+    container: almalinux:9   # glibc 2.34: il programma gira anche su Ubuntu 22.04, Debian 12 e successivi
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compila
+        run: |
+          dnf install -y python3.12 python3.12-pip binutils
+          python3.12 -m venv /tmp/v && . /tmp/v/bin/activate
+          pip install ".[build]"
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+          python pacchetti/prova.py dist/vigila/vigila --rete
+      - name: Pacchetti deb, rpm e portatile
+        env: { NFPM: 2.43.4, ARCH: "${{ matrix.deb }}" }
+        run: |
+          rpm -i "https://github.com/goreleaser/nfpm/releases/download/v$NFPM/nfpm-$NFPM-1.${{ matrix.rpm }}.rpm"
+          export VERSIONE=$(sed -n 's/.*"\(.*\)".*/\1/p' vigila/__init__.py)
+          nome="dist/uscita/WolmutiVigilaBackup_${VERSIONE}_Linux_${{ matrix.nome }}"
+          p="dist/portatile/Wolmuti Vigila Backup"
+          mkdir -p dist/uscita "$p"
+          chmod 755 pacchetti/linux/*.sh
+          nfpm package -f pacchetti/linux/nfpm.yaml -p deb -t "$nome.deb"
+          nfpm package -f pacchetti/linux/nfpm.yaml -p rpm -t "$nome.rpm"
+          cp -r dist/vigila/. "$p/"
+          cp pacchetti/PORTATILE.txt "$p/portable.txt"
+          cp legal/LICENZA-LICENSE.txt THIRD-PARTY.txt "$p/"
+          tar -C dist/portatile -czf "${nome}_portable.tar.gz" "Wolmuti Vigila Backup"
+          cp THIRD-PARTY.txt dist/uscita/THIRD-PARTY-${{ matrix.nome }}.txt
+      - uses: actions/upload-artifact@v6
+        with: { name: "linux-${{ matrix.nome }}", path: sorgente/dist/uscita/*, if-no-files-found: error }
+
+  prova-deb:
+    needs: [linux, precedente]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, nome: x64, altro: arm64 }
+          - { os: ubuntu-24.04, nome: x64, altro: arm64 }
+          - { os: ubuntu-22.04-arm, nome: arm64, altro: x64 }
+          - { os: ubuntu-24.04-arm, nome: arm64, altro: x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: "linux-${{ matrix.nome }}" }
+      - uses: actions/download-artifact@v7
+        with: { name: "linux-${{ matrix.altro }}", path: altro }
+      - uses: actions/download-artifact@v7
+        with: { name: vecchia-linux, path: vecchia }
+      - name: Prova installazione, aggiornamento e rimozione
+        run: |
+          attendi() { curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health; echo; }
+          if sudo apt-get install -y ./altro/*.deb; then echo "Accettato il processore sbagliato"; exit 1; fi
+          if [ "${{ matrix.nome }}" = x64 ]; then sudo apt-get install -y ./vecchia/vecchia.deb
+          else sudo apt-get install -y ./*.deb; fi
+          attendi
+          sudo sh -c 'echo "# segno" >> /var/lib/vigila-backup/config.yaml'
+          sudo apt-get install -y --reinstall ./*.deb
+          sleep 3; attendi | grep 0.3.0
+          systemctl is-active vigila-backup; systemctl is-enabled vigila-backup
+          test "$(systemctl show -p User --value vigila-backup)" = vigila-backup
+          curl -sSL http://localhost:8420/ | grep "Wolmuti Vigila Backup BETA</title>"
+          sudo stat -c '%a %U' /var/lib/vigila-backup | grep "700 vigila-backup"
+          sudo apt-get remove -y vigila-backup
+          if systemctl is-active vigila-backup; then echo 'Servizio rimasto'; exit 1; fi
+          sudo grep "# segno" /var/lib/vigila-backup/config.yaml
+          sudo apt-get purge -y vigila-backup
+          test ! -e /var/lib/vigila-backup
+      - name: Prova la versione portatile
+        run: |
+          tar xzf *_portable.tar.gz && cd "Wolmuti Vigila Backup"
+          ./vigila & sleep 1
+          curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health
+          test -f "Vigila Backup - dati/config.yaml"
+          kill %1
+
+  prova-rpm:
+    needs: [linux, precedente]
+    strategy:
+      fail-fast: false
+      matrix:
+        immagine: ["almalinux:9", "fedora:latest"]
+        cpu: [{ nome: x64, runner: ubuntu-latest }, { nome: arm64, runner: ubuntu-24.04-arm }]
+    runs-on: ${{ matrix.cpu.runner }}
+    container: ${{ matrix.immagine }}
+    timeout-minutes: 15
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: "linux-${{ matrix.cpu.nome }}" }
+      - uses: actions/download-artifact@v7
+        with: { name: vecchia-linux, path: vecchia }
+      - name: Prova installazione, aggiornamento e rimozione (nei contenitori systemd non c'è)
+        run: |
+          if [ "${{ matrix.cpu.nome }}" = x64 ]; then dnf install -y ./vecchia/vecchia.rpm; vigila-backup --version; fi
+          dnf install -y ./*.rpm
+          id vigila-backup
+          vigila-backup --version | grep 0.3.0
+          (vigila-backup --config /tmp/v/config.yaml run & echo $! > /tmp/pid)
+          curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health
+          kill "$(cat /tmp/pid)"
+          dnf remove -y vigila-backup
+          test ! -e /opt/vigila-backup/vigila
+
+  raccolta:
+    needs: [test, sicurezza, windows, prova-macos, prova-deb, prova-rpm]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { path: sorgente/arrivi }
+      - name: Licenza, componenti, manuali e impronte
+        run: |
+          v=$(sed -n 's/.*"\(.*\)".*/\1/p' vigila/__init__.py)
+          mkdir file && mv arrivi/windows-*/* arrivi/macos/* arrivi/linux-*/* file/
+          mv file/THIRD-PARTY-x64.txt file/THIRD-PARTY.txt && rm file/THIRD-PARTY-arm64.txt
+          cp legal/LICENZA-LICENSE.txt docs/WolmutiVigilaBackup_"$v"_manual_*.pdf file/
+          cd file && ls && sha256sum * > /tmp/SHA256.txt && mv /tmp/SHA256.txt . && cat SHA256.txt
+      - name: Antivirus
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq clamav > /dev/null
+          sudo systemctl stop clamav-freshclam; sudo freshclam --quiet
+          mkdir /tmp/aperti && for f in file/*.zip; do unzip -q "$f" -d "/tmp/aperti/$(basename "$f")"; done
+          clamscan -r --infected --max-filesize=500M --max-scansize=500M file /tmp/aperti
+      - uses: actions/upload-artifact@v6
+        with: { name: file, path: sorgente/file/*, if-no-files-found: error }

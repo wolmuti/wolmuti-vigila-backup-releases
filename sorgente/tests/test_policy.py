@@ -1,6 +1,9 @@
 """Policy wolmuti: condizioni al primo avvio, statistiche, assistenza, password, pagine di configurazione."""
+import io
 import json
+import re
 import sys
+import zipfile
 from datetime import timedelta
 from pathlib import Path
 
@@ -12,10 +15,11 @@ from vigila import __version__, wolmuti
 from vigila.config import ConfigError, load_config, parse_config
 from vigila.db import Database, now_utc
 from vigila.engine import Engine
+from vigila.i18n import LANGUAGES
 from vigila.mail import imap_reader
 from vigila.store import ConfigStore, create_starter
 from vigila.web import setup
-from vigila.web.app import create_app
+from vigila.web.app import TERMS, create_app
 
 from helpers import make_msg
 
@@ -78,13 +82,14 @@ def test_refusing_closes_the_program(app, calls):
 
 def test_new_terms_must_be_accepted_again(app, monkeypatch):
     accept(app)
-    monkeypatch.setattr(wolmuti, "TERMS_VERSION", 2)
+    monkeypatch.setattr(wolmuti, "TERMS_VERSION", wolmuti.TERMS_VERSION + 1)
     assert app.get("/").headers["location"] == "/welcome"
 
 
-def test_by_wolmuti_everywhere(app):
+def test_name_and_beta_everywhere(app):
     accept(app)
-    assert "BETA · by wolmuti</title>" in app.get("/").text
+    page = app.get("/").text
+    assert "· Wolmuti Vigila Backup BETA</title>" in page and "by wolmuti" not in page
 
 
 # -- statistiche --------------------------------------------------------------
@@ -282,22 +287,101 @@ def test_general(app):
     assert app.get("/general").status_code == 200 and app.get("/license").status_code == 200
 
 
-def test_texts_exist_in_both_languages():
-    folder = Path(setup.__file__).parent.parent / "i18n"
-    it, en = (json.loads((folder / f"{x}.json").read_text(encoding="utf-8")) for x in ("it", "en"))
-    assert it.keys() == en.keys()
-    import re
+ROOT = Path(__file__).resolve().parent.parent
+TEXTS = {x: json.loads((ROOT / f"vigila/i18n/{x}.json").read_text(encoding="utf-8")) for x in LANGUAGES}
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_every_text_exists_in_every_language(lang):
+    it, other = TEXTS["it"], TEXTS[lang]
+    assert it.keys() == other.keys() and all(v.strip() for v in other.values())
+    for key in it:
+        assert sorted(re.findall(r"{\w+}", it[key])) == sorted(re.findall(r"{\w+}", other[key])), key
     keys = set()
-    for f in (Path(setup.__file__).parent / "templates").glob("*.html"):
-        keys |= set(re.findall(r"_\('([a-z_]+\.[a-z_]+)'[,)]", f.read_text(encoding="utf-8")))
-    assert keys and not keys - it.keys()
+    for f in [*(ROOT / "vigila").rglob("*.html"), *(ROOT / "vigila").rglob("*.py")]:
+        keys |= set(re.findall(r"""(?:_\(|\bt\([\w. ()]+, |done\(request, )['"]([a-z_]+\.[a-z_0-9]+)['"][,)]""",
+                               f.read_text(encoding="utf-8")))
+    assert len(keys) > 150 and not keys - other.keys()
+    for name in ("manual", "news"):
+        text = (ROOT / f"vigila/web/texts/{name}-{lang}.md").read_text(encoding="utf-8")
+        assert not set(re.findall(r"\[\[(.+?)\]\]", text)) - other.keys()
+    assert f"## {__version__} " in text  # the news of this version
 
 
-def test_single_license_file_holds_both_texts():
-    legal = Path(__file__).resolve().parent.parent / "legal"
-    both = (legal / "LICENZA-LICENSE.txt").read_text(encoding="utf-8-sig")
-    for name in ("CONDIZIONI-IT.txt", "CONDITIONS-EN.txt"):
-        assert (legal / name).read_text(encoding="utf-8") in both
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_manuals_have_the_same_parts(lang):
+    def shape(x):
+        text = (ROOT / f"vigila/web/texts/manual-{x}.md").read_text(encoding="utf-8")
+        return [re.match(r"#+ |- |> |", r)[0] + "".join(re.findall(r"\[\[.+?\]\]|\]\(.+?\)", r))
+                for r in text.splitlines()]
+    assert shape(lang) == shape("it")
+
+
+def test_single_license_file_holds_every_text():
+    legal = ROOT / "legal"
+    whole = (legal / "LICENZA-LICENSE.txt").read_text(encoding="utf-8-sig")
+    for name in TERMS.values():
+        text = (legal / f"{name}.txt").read_text(encoding="utf-8")
+        assert text.strip() in whole and "Fly System di Toto Alex" in text and "Padova" in text
+        assert re.search(rf": {wolmuti.TERMS_VERSION} - ", text.split("\n\n")[0])
+        assert re.findall(r"^\d+(?=\. )", text, re.M) == [str(n) for n in range(1, 15)]
+
+
+def test_every_page_in_every_language(app):
+    accept(app)
+    for lang in LANGUAGES:
+        app.cookies.set("lang", lang)
+        for path in ("/", "/jobs", "/unmatched", "/log", "/guide", "/guide/manual", "/guide/news", "/settings", "/general",
+                     "/support", "/license", "/edit-job", "/settings/mailbox/new", "/settings/channel/new?type=teams"):
+            page = app.get(path)
+            assert page.status_code == 200 and f'<html lang="{lang}"' in page.text, path
+            assert "[[" not in page.text and not re.search(r">(?:%s)<" % "|".join(map(re.escape, TEXTS[lang])), page.text), path
+
+
+def test_first_page_speaks_the_language_of_the_browser(app):
+    for header, title in (("pt-BR,pt;q=0.9", "Bem-vindo"), ("de-DE, fr;q=0.5", "Bienvenue"), ("ja", "Welcome")):
+        assert title in app.get("/welcome", headers={"accept-language": header}).text
+
+
+def test_theme_and_language_of_the_page(app):
+    accept(app)
+    app.post("/settings/theme", data={"theme": "dark", "code": "es"})
+    assert 'lang="es" data-theme="dark"' in app.get("/").text
+    assert app.post("/settings/theme", data={"theme": "x", "code": "es"}).status_code == 400
+
+
+# -- dati dell'utente ---------------------------------------------------------
+def test_export_has_everything_except_passwords(app):
+    accept(app)
+    app.post("/settings/mailbox/new", data=MAILBOX)
+    app.post("/edit-job", data=JOB)
+    app.eng.ingest(make_msg("veeam@rossi.example", "=HYPERLINK(1)", "Error: full", date=now_utc()))
+    r = app.post("/settings/export")
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    assert set(z.namelist()) == {f"{n}.{x}" for n in ("jobs", "mails", "alerts") for x in ("csv", "json")} | {"settings.yaml"}
+    everything = b"".join(z.read(n) for n in z.namelist())
+    assert b"backup@a.example" in everything and b"pa55word!" not in everything and b"enc:" not in everything
+    assert "'=HYPERLINK(1)" in z.read("mails.csv").decode("utf-8-sig")  # mai una formula nel foglio di calcolo
+    assert json.loads(z.read("mails.json"))[0]["subject"] == "=HYPERLINK(1)"
+
+
+def test_log_shows_what_was_not_sent(app):
+    accept(app)
+    app.cookies.set("lang", "it")
+    app.eng.db.log_event(None, "test", "Uno")
+    app.eng.db.log_event(None, "failed", "Due", delivery="Telegram: rete assente")
+    app.eng.db.log_event(None, "resolved", "Tre", delivery="-")
+    app.eng.db.log_event(None, "missing", "Quattro | Posta: rifiutata")  # scritto da una versione precedente
+    everything, unsent = app.get("/log").text, app.get("/log?show=unsent").text
+    assert all(x in everything for x in ("Uno", "Due", "Tre", "Quattro")) and "Solo nel programma" in everything
+    assert "Due" in unsent and "rete assente" in unsent and "Posta: rifiutata" in unsent and "Tre" not in unsent
+    assert "Tre" not in app.get("/log?show=problems").text
+
+
+def test_support_preview_sends_nothing(app, calls):
+    accept(app)
+    page = app.post("/support", data={"kind": "idea", "message": "Una bella idea", "email": "io@a.example", "preview": "1"})
+    assert "Email di risposta: io@a.example" in page.text and not [c for c in calls if c[1] == "/feedback"]
 
 
 # -- dati di esempio ----------------------------------------------------------

@@ -56,9 +56,12 @@ def main() -> None:
         expect("Per cominciare", page("/welcome", accept="1", clauses="1", timezone="Europe/Rome"))
         expect("Studio Legale Aurora", page("/demo", on="1"))
         page("/demo", on="")
-        expect("END USER LICENSE", page("/lang/en?next=/license"))
+        expect("END USER LICENSE", page("/lang?code=en&next=/license"))
         expect("OpenSSL", page("/license"))
-        page("/lang/it")
+        expect("Montserrat", page("/license"))
+        for code, words in (("fr", "CONTRAT|LICENCE D"), ("pt", "LICENÇA DE"), ("es", "LICENCIA DE")):
+            expect(words.split("|")[-1], page(f"/lang?code={code}&next=/license"))
+        expect("Wolmuti Vigila Backup BETA</title>", page("/lang?code=it&next=/guide/manual"))
         host = "imap.gmail.com" if network else "127.0.0.1"
         answer = page("/settings/mailbox/new", host=host, port="993", ssl="1", username="prova@example.com",
                       password="segreta-di-prova", folders="INBOX", name="Prova")

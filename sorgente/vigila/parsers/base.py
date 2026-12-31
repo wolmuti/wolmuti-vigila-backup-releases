@@ -5,20 +5,27 @@ import re
 
 from ..models import MailMessage, ParseResult, Status
 
-# Keywords in Italian and English. Order matters: failed beats warning beats ok.
+# Keywords in Italian, English, French, Portuguese and Spanish. Order matters: failed beats warning beats ok.
 FAILED_WORDS = [
     r"\bfailed\b", r"\bfailure\b", r"\berror\b", r"\berrors\b", r"\bunsuccessful\b", r"\bfatal\b",
     r"\baborted\b", r"\bnot completed\b", r"\bcould not\b", r"\bunable to\b",
     r"\bfallit[oaie]\b", r"\berrore\b", r"\berrori\b", r"\bnon riuscit[oa]\b", r"\binterrott[oa]\b",
     r"\bnon completat[oa]\b", r"\bnon è stato possibile\b",
+    r"\béchec\b", r"\béchou[ée]e?s?\b", r"\berreurs?\b", r"\binterrompue?\b", r"\bnon terminée?\b", r"\bimpossible de\b",
+    r"\bfalhou\b", r"\bfalha\b", r"\bfalhad[oa]\b", r"\berros?\b", r"\binterrompid[oa]\b", r"\bnão concluíd[oa]\b",
+    r"\bfallid[oa]\b", r"\bfalló\b", r"\bfallo\b", r"\berrores\b", r"\binterrumpid[oa]\b", r"\bno completad[oa]\b",
 ]
 WARNING_WORDS = [
     r"\bwarnings?\b", r"\bpartially\b", r"\bpartial\b", r"\bcompleted with warnings\b", r"\bskipped\b",
     r"\battenzione\b", r"\bavvis[oi]\b", r"\bparzialmente\b", r"\bavvertiment[oi]\b", r"\bsaltat[oi]\b",
+    r"\bavertissements?\b", r"\bpartielle?(ment)?\b", r"\bignorée?s\b", r"\bavisos?\b", r"\bparcial(mente)?\b",
+    r"\bignorad[oa]s\b", r"\badvertencias?\b", r"\bomitid[oa]s\b",
 ]
 OK_WORDS = [
     r"\bsuccess\b", r"\bsuccessful(ly)?\b", r"\bsucceeded\b", r"\bcompleted\b", r"\bok\b", r"\bfinished\b",
     r"\bcompletat[oa]\b", r"\briuscit[oa]\b", r"\bcon successo\b", r"\bterminat[oa]\b",
+    r"\bréussie?\b", r"\bterminée?\b", r"\bavec succès\b", r"\bconcluíd[oa]\b", r"\bcom (sucesso|êxito)\b",
+    r"\bcompletad[oa]\b", r"\bcon éxito\b", r"\bcorrectamente\b", r"\bfinalizad[oa]\b",
 ]
 
 # Phrases that contain a "bad" word but mean "nothing bad happened".
@@ -29,6 +36,11 @@ NEGATIONS = [
     r"\bnessun (?:errore|avviso)\b",
     r"\bwithout (?:errors?|warnings?)\b",
     r"\bsenza errori\b",
+    r"\b(?:erreurs?|avertissements?|erros?|avisos?|errores|advertencias?)\s*[:=]?\s*0\b",
+    r"\b0\s+(?:erreurs?|avertissements?|erros?|avisos?|errores|advertencias?)\b",
+    r"\baucune? (?:erreur|avertissement)\b", r"\bsans (?:erreurs?|avertissements?)\b",
+    r"\bnenhum (?:erro|aviso)\b", r"\bsem (?:erros?|avisos?)\b",
+    r"\bning[uú]n (?:error|aviso)\b", r"\bninguna advertencia\b", r"\bsin (?:errores|avisos|advertencias)\b",
 ]
 
 

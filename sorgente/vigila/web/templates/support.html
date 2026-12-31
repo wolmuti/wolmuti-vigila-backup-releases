@@ -4,7 +4,7 @@
 <div class="head"><div><h1>{{ _('nav.support') }}</h1><p class="sub">{{ _('support.help', email=email) }}</p></div></div>
 {% if sent %}<div class="notice ok">{{ sent }}</div>{% endif %}
 {% if error %}<div class="notice">{{ error }}</div>{% endif %}
-{% if text %}<section class="section"><h2>{{ _('support.copy', email=email) }}</h2><pre class="card pad mail">{{ text }}</pre></section>{% endif %}
+{% if text %}<section class="section"><h2>{{ _('support.copy', email=email) if error else _('support.preview_title') }}</h2><pre class="card pad mail">{{ text }}</pre></section>{% endif %}
 <form method="post" action="/support" class="card pad form">
   <div class="field wide"><span>{{ _('support.kind') }}</span><div class="actions">
     {% for k in ('problema', 'feedback', 'idea') %}{{ check('kind', _('support.' + k), (values.kind or 'problema') == k, 'radio', k) }}{% endfor %}
@@ -15,7 +15,10 @@
   <div class="wide stack">
     {{ check('log', _('support.log'), values.log) }}
     <details><summary>{{ _('support.show_log') }}</summary><pre class="mail">{{ log or _('support.empty_log') }}</pre></details>
-    <div class="actions"><button class="btn primary" type="submit">{{ _('support.send') }}</button></div>
+    <div class="actions"><button class="btn primary" type="submit">{{ _('support.send') }}</button><button class="btn" type="submit" name="preview" value="1">{{ _('support.preview') }}</button></div>
   </div>
 </form>
+<section class="card pad stack"><h2>{{ _('support.info') }}</h2>
+  <div>Wolmuti Vigila Backup {{ version }} <span class="beta">BETA</span><p class="sub">© 2026 Fly System di Toto Alex – wolmuti. {{ _('support.free') }}</p><p class="sub">{{ _('support.marks') }}</p></div>
+  <div class="actions"><a class="btn" href="/license">{{ _('license.title') }}</a><a class="btn" href="https://wolmuti.com" target="_blank" rel="noopener">wolmuti.com</a></div></section>
 {% endblock %}

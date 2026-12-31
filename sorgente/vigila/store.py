@@ -12,9 +12,9 @@ import yaml
 from .config import Config, parse_config, slugify
 from .secrets import protect, write_private
 
-HEADER = ("# Vigila Backup BETA by wolmuti\n"
-          "# File scritto dal programma: si modifica dalla pagina Impostazioni, oppure a mano e poi riavviando.\n"
-          "# Written by the program: change it from the Settings page, or by hand and then restart.\n")
+HEADER = ("# Wolmuti Vigila Backup BETA\n"
+          "# Written by the program: change it from the Settings page, or by hand and then restart.\n"
+          "# Scritto dal programma: si modifica dalla pagina Impostazioni, oppure a mano e poi riavviando.\n")
 STARTER = {"web": {"host": "127.0.0.1", "port": 8420}, "mailboxes": [], "clients": [],
            "notifications": {"remind_every_hours": 12, "notify_resolved": True, "warning_digest_time": "08:30",
                              "channels": []}}

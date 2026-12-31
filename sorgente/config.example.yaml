@@ -1,12 +1,12 @@
 # =============================================================================
-# Vigila Backup - configurazione / configuration
+# Wolmuti Vigila Backup - configurazione / configuration
 # Dopo ogni modifica riavvia il servizio. / Restart the service after a change.
 # Le password possono stare qui (password:) o in una variabile d'ambiente
 # (password_env: NOME_VARIABILE). / Passwords can be written here (password:)
 # or read from an environment variable (password_env: VARIABLE_NAME).
 # =============================================================================
 
-language: it                 # it | en  (lingua di interfaccia e notifiche / UI and alert language)
+language: it                 # it | en | fr | pt | es  (lingua di interfaccia e notifiche / UI and alert language)
 timezone: Europe/Rome
 poll_interval_minutes: 5     # ogni quanto leggere le caselle / how often mailboxes are read
 database: vigila.db          # relativo a questo file / relative to this file
@@ -23,8 +23,8 @@ web:
 # Mailboxes to read: add as many as you need.
 # Gmail / Google Workspace: imap.gmail.com, password per le app / app password
 # Microsoft 365: outlook.office365.com (non ancora supportato: serve OAuth2 / not supported yet: needs OAuth2)
-# Vigila Backup legge soltanto: non cancella e non sposta le mail.
-# Vigila Backup only reads: mails are never deleted or moved.
+# Il programma legge soltanto: non cancella e non sposta le mail.
+# The program only reads: mails are never deleted or moved.
 # -----------------------------------------------------------------------------
 mailboxes:
   - name: backup-principale

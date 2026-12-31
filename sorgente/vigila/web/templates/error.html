@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}<div class="head"><div><h1>{{ title }}</h1><p class="sub">{{ text }}</p></div></div>
+<div class="actions"><a class="btn primary" href="/">{{ _('nav.today') }}</a><a class="btn" href="/support">{{ _('nav.support') }}</a></div>{% endblock %}

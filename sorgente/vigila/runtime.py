@@ -12,6 +12,7 @@ import webbrowser
 from pathlib import Path
 
 from . import __version__
+from .i18n import system_language, t
 
 FROZEN = bool(getattr(sys, "frozen", False))
 AGENT = "com.wolmuti.vigilabackup"
@@ -92,15 +93,14 @@ def _launchctl(*args: str) -> int:
 
 
 def mac_dialog(text: str) -> None:
-    script = "on run argv\ndisplay dialog (item 1 of argv) with title \"Vigila Backup\" buttons {\"OK\"} default button 1\nend run"
+    script = "on run argv\ndisplay dialog (item 1 of argv) with title \"Wolmuti Vigila Backup\" buttons {\"OK\"} default button 1\nend run"
     subprocess.run(["/usr/bin/osascript", "-e", script, text], capture_output=True)
 
 
 def mac_start(config: Path, port: int) -> int:
     exe = Path(sys.executable).resolve()
     if "/AppTranslocation/" in str(exe) or str(exe).startswith("/Volumes/"):
-        mac_dialog("Trascina Vigila Backup nella cartella Applicazioni e aprilo da lì.\n\n"
-                   "Drag Vigila Backup to the Applications folder and open it from there.")
+        mac_dialog(t(system_language(), "run.move"))
         return 1
     plist = plistlib.dumps({
         "Label": AGENT, "ProgramArguments": [str(exe), "--config", str(config), "run"], "RunAtLoad": True,
@@ -118,8 +118,7 @@ def mac_start(config: Path, port: int) -> int:
             time.sleep(1)
     if wait_and_open(port):
         return 0
-    mac_dialog(f"Vigila Backup non si è avviato. Registro: {config.parent / 'logs' / 'vigila.log'}\n\n"
-               "Vigila Backup did not start: see the log file above.")
+    mac_dialog(t(system_language(), "run.not_started", path=config.parent / "logs" / "vigila.log"))
     return 1
 
 

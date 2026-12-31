@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from .i18n import LANGUAGES, system_language
 from .secrets import SecretError, reveal
 
 DAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -143,6 +144,7 @@ class Notifications:
     notify_resolved: bool = True
     warning_digest_time: time | None = None
     notify_unmatched_failures: bool = True
+    daily_report_time: time | None = None  # a summary every day, also when everything is fine
 
 
 @dataclass
@@ -237,9 +239,9 @@ def parse_config(raw: dict, base_dir: Path = Path("."), source: Path | None = No
         raw = reveal(raw, Path(base_dir))
     except SecretError as exc:
         raise ConfigError(str(exc)) from exc
-    language = str(raw.get("language", "it")).lower()
-    if language not in ("it", "en"):
-        raise ConfigError("language must be 'it' or 'en'")
+    language = str(raw.get("language") or system_language()).lower()
+    if language not in LANGUAGES:
+        raise ConfigError(f"language must be one of: {', '.join(LANGUAGES)}")
     try:
         tz = ZoneInfo(str(raw.get("timezone") or "Europe/Rome"))
     except (KeyError, ValueError, OSError) as exc:  # KeyError: ZoneInfoNotFoundError
@@ -309,6 +311,7 @@ def parse_config(raw: dict, base_dir: Path = Path("."), source: Path | None = No
         notify_resolved=bool(n.get("notify_resolved", True)),
         warning_digest_time=_parse_time(n["warning_digest_time"], "notifications") if n.get("warning_digest_time") else None,
         notify_unmatched_failures=bool(n.get("notify_unmatched_failures", True)),
+        daily_report_time=_parse_time(n["daily_report_time"], "notifications") if n.get("daily_report_time") else None,
     )
 
     w = raw.get("web") or {}

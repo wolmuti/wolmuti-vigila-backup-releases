@@ -1,0 +1,30 @@
+# Ogni lunedì, e a ogni modifica, cerca problemi noti nei componenti, errori di sicurezza nel codice e password
+# dimenticate. Se trova qualcosa il controllo fallisce e GitHub avvisa per email.
+name: Controllo di sicurezza
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule: [{ cron: "0 6 * * 1" }]
+
+permissions:
+  contents: read
+
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: sorgente } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: |
+          pip install -q pip-audit bandit
+          python -m venv /tmp/v && /tmp/v/bin/pip install -q -U pip && /tmp/v/bin/pip install -q ".[build]"
+          pip-audit --skip-editable --path "$(/tmp/v/bin/python -c 'import site; print(site.getsitepackages()[0])')"
+      - run: bandit -q -r vigila -ll
+        if: always()
+      - run: docker run --rm -v "$GITHUB_WORKSPACE:/r" ghcr.io/gitleaks/gitleaks:v8.30.0 git /r --redact --no-banner
+        if: always()

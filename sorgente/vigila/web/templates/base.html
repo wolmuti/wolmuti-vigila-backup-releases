@@ -1,41 +1,45 @@
+{% macro icon(d) %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ d }}"/></svg>{% endmacro %}
+{% macro item(key, href, label, d, count=0) %}<a href="{{ href }}"{% if page == key %} aria-current="page"{% endif %}>{{ icon(d) }}{{ label }}{% if count %}<b>{{ count }}</b>{% endif %}</a>{% endmacro %}
 <!doctype html>
-<html lang="{{ lang }}">
+<html lang="{{ lang }}" data-theme="{{ theme }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Vigila Backup{% endblock %} · Vigila Backup BETA · by wolmuti</title>
-<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D4ED8' stroke-width='2.4'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.4 7.9-8 9-4.6-1.1-8-4.5-8-9V6z'/%3E%3C/svg%3E">
-{% if refresh %}<meta http-equiv="refresh" content="60">{% endif %}
+<title>{% block title %}{% endblock %} · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v={{ version }}">
+<link rel="icon" href="{{ url_for('static', path='icona.svg') }}">
 </head>
-<body>
-<header class="topbar">
-  <div class="inner">
-    <a class="brand" href="/">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 7.9-8 9-4.6-1.1-8-4.5-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
-      Vigila Backup <span class="beta">BETA</span> <small>by wolmuti</small>
-    </a>
-    {% if accepted %}<nav aria-label="Menu">
-      <a href="/" class="{{ 'active' if page == 'today' }}">{{ _('nav.today') }}</a>
-      <a href="/jobs" class="{{ 'active' if page == 'jobs' }}">{{ _('nav.clients') }}</a>
-      <a href="/unmatched" class="{{ 'active' if page == 'unmatched' }}">{{ _('nav.unmatched') }}{% if unmatched_count %} ({{ unmatched_count }}){% endif %}</a>
-      <a href="/settings" class="{{ 'active' if page == 'settings' }}">{{ _('nav.settings') }}</a>
-      <a href="/support" class="{{ 'active' if page == 'support' }}">{{ _('nav.support') }}</a>
-    </nav>{% endif %}
-    <div class="right">
-      <a href="/lang/it?next={{ (request.url.path if request.method == "GET" else "/")|urlencode }}" class="{{ 'on' if lang == 'it' }}">IT</a>
-      <a href="/lang/en?next={{ (request.url.path if request.method == "GET" else "/")|urlencode }}" class="{{ 'on' if lang == 'en' }}">EN</a>
-    </div>
-  </div>
-</header>
-<main>
+<body{% if refresh %} data-refresh="1"{% endif %}>
+<a class="skip" href="#main">{{ _('nav.skip') }}</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="/"><img class="light" src="{{ url_for('static', path='logo.png') }}" alt=""><img class="dark" src="{{ url_for('static', path='logo-scuro.png') }}" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  {% if accepted %}<nav aria-label="{{ _('nav.menu') }}">
+    {{ item('today', '/', _('nav.today'), 'M3 11 12 4l9 7v9h-6v-6H9v6H3z') }}
+    {{ item('jobs', '/jobs', _('nav.clients'), 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6') }}
+    {{ item('unmatched', '/unmatched', _('nav.unmatched'), 'M3 6h18v12H3zM3 7l9 6 9-6', unmatched_count) }}
+    <hr>
+    {{ item('log', '/log', _('nav.log'), 'M4 6h16M4 12h16M4 18h10') }}
+    {{ item('guide', '/guide', _('nav.guide'), 'M3 5h18v14H3zM10 9l5 3-5 3z') }}
+    {{ item('settings', '/settings', _('nav.settings'), 'M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4') }}
+    {{ item('support', '/support', _('nav.support'), 'M4 5h16v11H10l-5 4v-4H4z') }}
+  </nav>{% endif %}
+</div></header>
+<main id="main" tabindex="-1">
 {% for name, err in mailbox_errors.items() %}
-  <div class="notice">{{ _('today.mailbox_error', name=name, error=err) }}</div>
+  <div class="notice" role="alert">{{ _('today.mailbox_error', name=name, error=explain(err)) }}</div>
 {% endfor %}
-{% if demo %}<div class="notice demo"><span>{{ _('demo.banner') }}</span><form method="post" action="/demo" class="inline"><button class="btn" type="submit">{{ _('demo.stop') }}</button></form></div>{% endif %}
-{% if update and page == 'today' %}<div class="notice ok">{{ _('update.available', version=update.version) }} <a href="{{ update.page }}" target="_blank" rel="noopener">{{ _('update.page') }}</a></div>{% endif %}
+{% if demo %}<div class="notice info demo"><span>{{ _('demo.banner') }}</span><form method="post" action="/demo" class="inline"><button class="btn" type="submit">{{ _('demo.stop') }}</button></form></div>{% endif %}
 {% block content %}{% endblock %}
 </main>
-<footer><span>Vigila Backup {{ version }} BETA · by wolmuti</span><a href="https://wolmuti.com" target="_blank" rel="noopener">wolmuti.com</a><a href="mailto:support@wolmuti.com">support@wolmuti.com</a></footer>
+<footer class="foot">
+  <span>{{ _('unit.version', version=version) }}</span>
+  {% if update %}<a href="{{ update.page }}" target="_blank" rel="noopener">{{ _('update.available', version=update.version) }} {{ _('update.page') }}</a>{% elif accepted %}<a href="/settings#program">{{ _('update.check') }}</a>{% endif %}
+  <form method="get" action="/lang"><label for="language">{{ _('settings.language') }}</label>
+    <select id="language" name="code">{% for code, label in languages.items() %}<option value="{{ code }}" lang="{{ code }}"{{ ' selected' if code == lang }}>{{ label }}</option>{% endfor %}</select>
+    <input type="hidden" name="next" value="{{ here }}"><button type="submit">{{ _('theme.apply') }}</button></form>
+</footer>
+</div>
+<script src="{{ url_for('static', path='app.js') }}?v={{ version }}"></script>
 </body>
 </html>

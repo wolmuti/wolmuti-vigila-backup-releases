@@ -1,5 +1,5 @@
 name: vigila-backup
-arch: amd64
+arch: ${ARCH}
 platform: linux
 version: ${VERSIONE}
 section: admin
@@ -8,9 +8,12 @@ vendor: wolmuti
 homepage: https://wolmuti.com
 license: LicenseRef-wolmuti
 description: |
-  Vigila Backup BETA by wolmuti
-  Legge le mail dei backup dei clienti e avvisa se mancano o segnalano errori.
+  Wolmuti Vigila Backup BETA
   Reads customer backup report mails and alerts when they are missing or report errors.
+  Legge le mail dei backup dei clienti e avvisa se mancano o segnalano errori.
+  Lit les mails de sauvegarde des clients et prévient s'ils manquent ou signalent des erreurs.
+  Lê os e-mails das cópias dos clientes e avisa se faltam ou indicam erros.
+  Lee los correos de las copias de los clientes y avisa si faltan o indican errores.
 recommends: [xdg-utils]
 contents:
   - { src: dist/vigila/, dst: /opt/vigila-backup, type: tree }

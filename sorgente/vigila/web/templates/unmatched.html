@@ -16,7 +16,7 @@
     {% for r in rows %}
       <tr>
         <td>{{ r.when }}</td>
-        <td class="t-{{ r.status }}" style="font-weight: 600">{{ _('status.' + r.status) }}</td>
+        <td><span class="badge b-{{ r.status }}">{{ _('status.' + r.status) }}</span></td>
         <td style="overflow-wrap: anywhere">{{ r.sender }}</td>
         <td>{{ r.subject }}{% if editable %}<br><a href="/edit-job?mail={{ r.id }}">{{ _('unmatched.create') }}</a>{% endif %}</td>
         <td>{{ r.software }}</td>

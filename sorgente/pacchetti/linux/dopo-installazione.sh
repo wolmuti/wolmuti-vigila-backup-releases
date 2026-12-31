@@ -8,4 +8,4 @@ if [ -d /run/systemd/system ]; then
   systemctl enable vigila-backup.service >/dev/null 2>&1 || true
   systemctl restart vigila-backup.service || true
 fi
-echo "Vigila Backup BETA by wolmuti: http://localhost:8420"
+echo "Wolmuti Vigila Backup BETA: http://localhost:8420"

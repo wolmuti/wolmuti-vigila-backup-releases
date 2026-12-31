@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% from "_form.html" import video %}
 {% block title %}{{ _('today.title') }}{% endblock %}
 {% block content %}
 <div class="head">
@@ -6,15 +6,18 @@
     <h1>{{ _('today.title') }}</h1>
     <p class="sub">{{ _('today.subtitle', last=last_check, mailboxes=mailbox_count) }}</p>
   </div>
-  <dl class="kpis">
+  {% if mailbox_count %}<form method="post" action="/check" class="inline"><button class="btn" type="submit">{{ _('today.check_now') }}</button></form>{% endif %}
+</div>
+
+{% if problems or fine %}<dl class="kpis">
     <div><dt>{{ _('status.failed') }}</dt><dd class="c-failed">{{ counts.failed }}</dd></div>
     <div><dt>{{ _('status.missing') }}</dt><dd class="c-missing">{{ counts.missing }}</dd></div>
     <div><dt>{{ _('status.warning') }}</dt><dd class="c-warning">{{ counts.warning }}</dd></div>
     <div><dt>{{ _('status.ok') }}</dt><dd class="c-ok">{{ counts.ok }}</dd></div>
-  </dl>
-</div>
+  </dl>{% endif %}
 
 {% if editable and (not mailbox_count or not (problems or fine)) %}
+<div class="two">
 <section class="card pad stack">
   <h2>{{ _('start.title') }}</h2>
   <p class="sub">{{ _('start.help') }}</p>
@@ -25,13 +28,14 @@
     <form method="post" action="/demo" class="inline"><button class="btn link" type="submit" name="on" value="1">{{ _('demo.start') }}</button></form>
   </div>
 </section>
+{{ video(_('guide.start'), videos.start, _) }}
+</div>
 {% endif %}
 
 <section class="section">
   <div class="section-head">
     <h2>{{ _('today.attention') }} <span class="count">· {{ problems|length }}</span></h2>
-    <form method="post" action="/check" class="inline"><button class="btn" type="submit">{{ _('today.check_now') }}</button></form>
-  </div>
+      </div>
   <div class="card">
     {% for v in problems %}
     <a class="row" href="/jobs/{{ v.job.key }}">
@@ -52,7 +56,7 @@
 
 {% if fine %}<section class="section">
   <details>
-    <summary class="section-head" style="cursor: pointer; list-style: none">
+    <summary class="section-head" >
       <h2>{{ _('today.all_ok') }} <span class="count">· {{ fine|length }}</span></h2>
       <span class="btn link">{{ _('today.show') }}</span>
     </summary>

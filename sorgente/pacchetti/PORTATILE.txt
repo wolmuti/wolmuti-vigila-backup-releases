@@ -1,13 +1,22 @@
-VIGILA BACKUP BETA by wolmuti - versione portatile / portable version
+WOLMUTI VIGILA BACKUP BETA
+http://localhost:8420 - support@wolmuti.com - https://wolmuti.com
 
-ITALIANO
-Non si installa. Avvia "vigila" (su Windows vigila.exe) e lascia aperta la finestra: i backup vengono controllati
-solo mentre il programma è in funzione. La pagina si apre nel browser: http://localhost:8420
+ITALIANO - Versione portatile, non si installa. Avvia "vigila" (su Windows vigila.exe) e lascia aperta la finestra:
+i backup vengono controllati solo mentre il programma è in funzione. La pagina si apre nel browser.
 I dati stanno nella cartella "Vigila Backup - dati", accanto al programma. Lascia insieme tutti i file.
 
-ENGLISH
-Nothing to install. Start "vigila" (vigila.exe on Windows) and keep the window open: backups are monitored only while
-the program is running. The page opens in your browser: http://localhost:8420
+ENGLISH - Portable version, nothing to install. Start "vigila" (vigila.exe on Windows) and keep the window open:
+backups are monitored only while the program is running. The page opens in your browser.
 Data are kept in the "Vigila Backup - dati" folder, next to the program. Keep all the files together.
 
-support@wolmuti.com - https://wolmuti.com
+FRANÇAIS - Version portable, rien à installer. Lancez « vigila » (vigila.exe sous Windows) et laissez la fenêtre ouverte :
+les sauvegardes sont surveillées seulement tant que le programme fonctionne. La page s'ouvre dans le navigateur.
+Les données sont dans le dossier « Vigila Backup - dati », à côté du programme. Laissez tous les fichiers ensemble.
+
+PORTUGUÊS - Versão portátil, não se instala. Inicie "vigila" (no Windows, vigila.exe) e deixe a janela aberta:
+as cópias só são vigiadas enquanto o programa está a funcionar. A página abre no navegador.
+Os dados ficam na pasta "Vigila Backup - dati", junto ao programa. Deixe todos os ficheiros juntos.
+
+ESPAÑOL - Versión portátil, no se instala. Ejecuta "vigila" (en Windows, vigila.exe) y deja abierta la ventana:
+las copias se vigilan solo mientras el programa está en marcha. La página se abre en el navegador.
+Los datos están en la carpeta "Vigila Backup - dati", junto al programa. Deja juntos todos los archivos.

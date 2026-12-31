@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import re
 import secrets
 from contextvars import ContextVar
 from datetime import datetime
@@ -14,35 +15,50 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as HTTPError
 
-from .. import __version__, runtime, wolmuti
+from .. import __version__, errors, runtime, wolmuti
 from ..config import DAY_NAMES, LOOPBACK, Job
 from ..db import from_iso
 from ..demo import demo_engine
 from ..engine import Engine, JobView
-from ..i18n import LANGUAGES, fmt_when, t
+from ..export import export_zip
+from ..i18n import LANGUAGES, best_language, fmt_when, t
 from ..models import Status
 from ..store import ConfigStore
 from .forms import form_data
+from .md import render as markdown
 from .setup import SOFTWARE, add_setup_routes
 
 HERE = Path(__file__).parent
 RECENT = 14  # results drawn next to each job
 
 
-DEMO_PATHS = ("/jobs", "/unmatched", "/check")
+DEMO_PATHS = ("/jobs", "/unmatched", "/check", "/log")
 # pages that work before the terms are accepted
-OPEN_PATHS = ("/static/", "/lang/", "/health", "/welcome")
+OPEN_PATHS = ("/static/", "/lang", "/health", "/welcome")
+THEMES = ("auto", "light", "dark")
+YEAR = 60 * 60 * 24 * 365
+# addresses of the videos on YouTube, opened only when pressed; empty until they are published
+VIDEOS = {"start": "", "job": "", "alerts": ""}
+TERMS = {"it": "CONDIZIONI-IT", "en": "CONDITIONS-EN", "fr": "CONDITIONS-FR", "pt": "CONDICOES-PT",
+         "es": "CONDICIONES-ES"}
+PROBLEMS = ("failed", "missing", "warning", "digest", "unmatched", "mailbox")
 
 
 def terms_text(lang: str) -> str:
-    name = "CONDIZIONI-IT.txt" if lang == "it" else "CONDITIONS-EN.txt"
-    return runtime.resource(f"legal/{name}").read_text(encoding="utf-8-sig")
+    return runtime.resource(f"legal/{TERMS[lang]}.txt").read_text(encoding="utf-8-sig")
+
+
+def guide_text(name: str, lang: str) -> str:
+    """The manual and the news, in vigila/web/texts."""
+    text = (HERE / "texts" / f"{name}-{lang}.md").read_text(encoding="utf-8")
+    return re.sub(r"\[\[([a-z_.]+)\]\]", lambda m: t(lang, m[1]), text)  # names of buttons and pages
 
 
 def create_app(engine: Engine, store: ConfigStore | None = None,
                quit_program: Callable[[], None] | None = None) -> FastAPI:
-    app = FastAPI(title="Vigila Backup", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Wolmuti Vigila Backup", docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
 
@@ -90,7 +106,7 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
         if request.method not in ("GET", "HEAD") and not same_site(request):
             return Response("Cross-site request refused", status_code=403)
         if path != "/health" and not signed_in(request):
-            return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Vigila Backup"'})
+            return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Wolmuti Vigila Backup"'})
         if not path.startswith(OPEN_PATHS) and not wolmuti.accepted(engine.db):
             return RedirectResponse("/welcome", status_code=303)
         if request.cookies.get("demo") and (path == "/" or path.startswith(DEMO_PATHS)):
@@ -113,8 +129,7 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
             return lang
         if wolmuti.accepted(engine.db):
             return engine.config.language
-        # first start: Italian on Italian computers, English on the others
-        return "it" if request.headers.get("accept-language", "").lower().startswith("it") else "en"
+        return best_language(request.headers.get("accept-language", ""))
 
     def when(lang: str, dt: datetime | None) -> str:
         return fmt_when(lang, dt, shown().config.timezone, shown().clock())
@@ -143,7 +158,11 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
 
     def render(request: Request, name: str, page: str, status: int = 200, **ctx) -> HTMLResponse:
         lang = lang_of(request)
+        theme = request.cookies.get("theme")
+        here = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         return templates.TemplateResponse(request, name, {
+            "languages": LANGUAGES, "theme": theme if theme in THEMES else "auto", "videos": VIDEOS,
+            "here": here if request.method == "GET" else "/", "explain": lambda e: errors.explain(lang, e),
             "lang": lang, "page": page, "_": lambda key, **kw: t(lang, key, **kw),
             "mailbox_errors": shown().db.get_meta("mailbox_errors", {}) or {},
             "version": __version__, "update": wolmuti.available_update(engine.db), "demo": shown() is not engine,
@@ -152,6 +171,19 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
             "unmatched_count": len(shown().db.unmatched(500)),
             **ctx,
         }, status_code=status)
+
+    def done(request: Request, key: str, ok: bool = True, **kw) -> RedirectResponse:
+        """Back to Settings, with a message."""
+        return RedirectResponse(f"/settings?ok={int(ok)}&message={quote(t(lang_of(request), key, **kw))}",
+                                status_code=303)
+
+    @app.exception_handler(HTTPError)
+    async def not_found(request: Request, exc: HTTPError):
+        lang = lang_of(request)
+        kind = "error.page" if exc.status_code == 404 else "error.other"
+        title = t(lang, "error.page") if exc.status_code == 404 else t(lang, "settings.error")
+        return render(request, "error.html", "", exc.status_code, title=title,
+                      text=t(lang, "error.page_text" if kind == "error.page" else kind))
 
     def job_or_404(key: str) -> Job:
         job = shown().config.job(key)
@@ -218,7 +250,7 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
         v = decorate(lang, shown().view(job))
         history = [{"when": when(lang, from_iso(r["received_at"])), "status": r["status"],
                     "summary": r["summary"], "subject": r["subject"]} for r in shown().db.reports_for(job.key, 30)]
-        events = [{"when": when(lang, from_iso(e["ts"])), "message": e["message"]}
+        events = [{"when": when(lang, from_iso(e["ts"])), "message": e["message"], "problem": (e["delivery"] or "").strip("-")}
                   for e in shown().db.events(20, job.key)]
         return render(request, "job.html", "jobs", v=v, last=v.last_report, history=history, events=events,
                       schedule_text=schedule_text(lang, job), match_text=match_text(job))
@@ -304,9 +336,53 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
                       can_quit=bool(quit_program and runtime.can_quit()))
 
     @app.post("/settings/statistics")
-    def statistics(form=Depends(form_data)):
+    def statistics(request: Request, form=Depends(form_data)):
         wolmuti.set_statistics(engine.db, bool(form.get("install")), bool(form.get("usage")))
-        return RedirectResponse("/settings", status_code=303)
+        return done(request, "form.saved")
+
+    @app.post("/settings/theme")
+    def theme(request: Request, form=Depends(form_data)):
+        if form.get("theme") not in THEMES or form.get("code") not in LANGUAGES:
+            raise HTTPException(400)
+        resp = RedirectResponse("/settings", status_code=303)
+        resp.set_cookie("theme", str(form["theme"]), max_age=YEAR, samesite="lax")
+        resp.set_cookie("lang", str(form["code"]), max_age=YEAR, samesite="lax")
+        return resp
+
+    @app.post("/settings/export")
+    def export():
+        data = export_zip(engine, store.raw() if store else {})
+        name = f"vigila-{engine.clock().astimezone(engine.config.timezone):%Y-%m-%d}.zip"
+        return Response(data, media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+    @app.get("/log", response_class=HTMLResponse)
+    def log_page(request: Request, show: str = "all"):
+        lang, cfg, rows = lang_of(request), shown().config, []
+        for e in shown().db.events(2000):
+            text, sent = e["message"], e["delivery"]
+            if sent is None and " | " in text:  # written before 0.3.0
+                text, sent = text.split(" | ", 1)
+            problem = sent if sent and sent != "-" else ""
+            if (show == "problems" and e["kind"] not in PROBLEMS) or (show == "unsent" and not problem):
+                continue
+            rows.append({"when": when(lang, from_iso(e["ts"])), "message": text, "problem": problem, "sent": sent,
+                         "job": cfg.job(e["job_key"]) if e["job_key"] else None})
+            if len(rows) == 300:
+                break
+        return render(request, "log.html", "log", rows=rows, show=show)
+
+    @app.get("/guide", response_class=HTMLResponse)
+    def guide(request: Request):
+        return render(request, "guide.html", "guide")
+
+    @app.get("/guide/{what}", response_class=HTMLResponse)
+    def guide_page(request: Request, what: str):
+        if what not in ("manual", "news"):
+            raise HTTPException(404)
+        lang = lang_of(request)
+        return render(request, "text.html", "guide", title=t(lang, f"guide.{what}"),
+                      body=markdown(guide_text(what, lang)))
 
     @app.post("/settings/update")
     def update(request: Request):
@@ -314,9 +390,10 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
         try:
             newer = wolmuti.check_update(engine.db)
         except Exception as exc:  # noqa: BLE001 - no network, site not available...
-            return RedirectResponse(f"/settings?message={quote(t(lang, 'update.failed', error=exc))}", status_code=303)
-        msg = t(lang, "update.available", version=newer["version"]) if newer else t(lang, "update.none")
-        return RedirectResponse(f"/settings?ok=1&message={quote(msg)}", status_code=303)
+            return done(request, "update.failed", ok=False, error=errors.explain(lang, exc))
+        if newer:
+            return done(request, "update.available", version=newer["version"])
+        return done(request, "update.none")
 
     @app.get("/license", response_class=HTMLResponse)
     def license_page(request: Request):
@@ -346,38 +423,40 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
     def send_support(request: Request, form=Depends(form_data)):
         lang = lang_of(request)
         values = {k: str(form.get(k) or "").strip()[:10_000] for k in ("kind", "message", "name", "email", "log")}
-        if len(values["message"]) < 5:
+        if not form.get("preview") and len(values["message"]) < 5:
             return support_page(request, 400, values=values, error=t(lang, "support.too_short"))
         report = wolmuti.compose(values["kind"], values["message"], values["name"], values["email"], lang,
                                  current_log() if values["log"] else "")
+        text = f"{report['oggetto']}\n\n{report['testo']}"
+        if form.get("preview"):
+            return support_page(request, values=values, text=text)
         try:
             number = wolmuti.send_report(report)
         except Exception as exc:  # noqa: BLE001
-            return support_page(request, 502, values=values, error=t(lang, "support.failed", error=exc),
-                                text=f"{report['oggetto']}\n\n{report['testo']}")
+            return support_page(request, 502, values=values, text=text,
+                                error=t(lang, "support.failed", error=errors.explain(lang, exc)))
         return support_page(request, sent=t(lang, "support.sent") + (f" (n. {number})" if number else ""))
 
     @app.post("/settings/test")
     def settings_test(request: Request):
-        lang = lang_of(request)
-        errors = engine.test_notification()
-        if errors:
-            msg = t(lang, "settings.test_failed", error="; ".join(errors))
-            return RedirectResponse(f"/settings?message={quote(msg)}", status_code=303)
-        return RedirectResponse(f"/settings?ok=1&message={quote(t(lang, 'settings.test_sent'))}", status_code=303)
+        failed = engine.test_notification()
+        if failed:
+            return done(request, "settings.test_failed", ok=False, error="; ".join(failed))
+        return done(request, "settings.test_sent")
 
     @app.post("/check")
     def check():
         shown().check_now()
         return RedirectResponse("/", status_code=303)
 
-    @app.get("/lang/{code}")
+    @app.get("/lang")
+    @app.get("/lang/{code}")  # links of the versions before 0.3.0
     def set_lang(code: str, next: str = "/"):
         if code not in LANGUAGES:
             raise HTTPException(404)
         target = next if next.startswith("/") and not next.startswith(("//", "/\\")) else "/"
         resp = RedirectResponse(target, status_code=303)
-        resp.set_cookie("lang", code, max_age=60 * 60 * 24 * 365, samesite="lax")
+        resp.set_cookie("lang", code, max_age=YEAR, samesite="lax")
         return resp
 
     @app.get("/health")
@@ -386,6 +465,6 @@ def create_app(engine: Engine, store: ConfigStore | None = None,
                 "last_check": engine.db.get_meta("last_check")}
 
     if store:
-        add_setup_routes(app, engine, store, render, lang_of)
+        add_setup_routes(app, engine, store, render, lang_of, done)
 
     return app

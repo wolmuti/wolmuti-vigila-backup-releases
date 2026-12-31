@@ -13,3 +13,7 @@
 {% macro recent(items, label) %}
 <span class="recent" role="img" aria-label="{{ label }}: {% for r in items %}{{ r.text }}{{ ', ' if not loop.last }}{% endfor %}">{% for r in items %}<i class="r-{{ r.status }}" title="{{ r.when }}: {{ r.text }}"></i>{% endfor %}</span>
 {% endmacro %}
+{% macro video(title, url, _) %}
+{% if url %}<a class="video" href="{{ url }}" target="_blank" rel="noopener"><span class="play"></span><strong>{{ title }}</strong><small>{{ _('guide.youtube') }}</small></a>
+{% else %}<div class="video"><strong>{{ title }}</strong><span>{{ _('guide.video_soon') }}</span><small>{{ _('guide.meanwhile') }}</small></div>{% endif %}
+{% endmacro %}

@@ -3,6 +3,7 @@
 Uso: python pacchetti/terze_parti.py   (nell'ambiente con cui si compila)
 """
 import re
+import sqlite3
 import ssl
 import sys
 from importlib import metadata
@@ -45,17 +46,26 @@ def main() -> None:
     dists = needed("vigila", {})
     dists.pop("vigila")
     needed("pyinstaller", tools := {})
-    parts = ["VIGILA BACKUP by wolmuti", "Componenti di terze parti / Third-party components", "",
+    parts = ["WOLMUTI VIGILA BACKUP BETA", "Componenti di terze parti / Third-party components", "",
              "Ogni componente resta soggetto alla propria licenza. / Each component remains under its own license.",
              "certifi (MPL 2.0) è incluso senza modifiche; il sorgente è su / is included unmodified; source at "
              "https://github.com/certifi/python-certifi", ""]
+    table = []
 
     def add(title: str, text: str) -> None:
         parts.extend(["=" * 78, title, "=" * 78, text.strip(), ""])
 
-    add(f"Python {sys.version.split()[0]} - https://www.python.org", python_license())
-    add(f"{ssl.OPENSSL_VERSION} - https://www.openssl.org", "Apache License 2.0 - https://www.openssl.org/source/license.html")
-    add("SQLite - https://www.sqlite.org", "Public domain")
+    def component(name: str, version: str, author: str, licence: str, text: str) -> None:
+        table.append(f"{name} {version} | {author} | {licence}")
+        add(f"{name} {version} - {licence}", f"{author}\n\n{text}")
+
+    component("Python", sys.version.split()[0], "Python Software Foundation", "PSF-2.0", python_license())
+    component("OpenSSL", ssl.OPENSSL_VERSION.split()[1], "The OpenSSL Project", "Apache-2.0",
+              "https://www.openssl.org/source/license.html")
+    component("SQLite", sqlite3.sqlite_version, "D. Richard Hipp", "Public domain", "https://www.sqlite.org/copyright.html")
+    for name, author in (("Inter", "The Inter Project Authors"), ("Montserrat", "The Montserrat Project Authors")):
+        component(name, "6.0.2 (Fontsource)", author, "OFL-1.1",
+                  (ROOT / f"pacchetti/caratteri/{name}-6.0.2-OFL.txt").read_text(encoding="utf-8"))
     dists["pyinstaller"] = tools["pyinstaller"]
     missing = []
     for _, dist in sorted(dists.items()):
@@ -68,11 +78,15 @@ def main() -> None:
         if not texts and not label:
             missing.append(meta["Name"])
         first = (label or "").strip().splitlines()
-        add(f"{meta['Name']} {meta['Version']} - {first[0][:80] if first else ''}", "\n\n".join(texts) or label)
+        copyright_line = next((r.strip() for text in texts for r in text.splitlines()
+                               if re.match(r"\s*(copyright )?(\(c\)|©|copyright)\s*(\(c\)|©)?\s*\d", r, re.I)), "")
+        author = meta.get("Author") or re.sub(r"\s*<[^>]*>", "", meta.get("Author-email") or "") or copyright_line
+        component(meta["Name"], meta["Version"], author or meta["Name"], first[0][:80] if first else "",
+                  "\n\n".join(texts) or label)
     if missing:
         sys.exit(f"Licenza non trovata: {', '.join(missing)}")
-    (ROOT / "THIRD-PARTY.txt").write_text("\n".join(parts), encoding="utf-8")
-    print(f"THIRD-PARTY.txt: {len(dists) + 3} componenti")
+    (ROOT / "THIRD-PARTY.txt").write_text("\n".join(parts[:6] + table + [""] + parts[6:]), encoding="utf-8")
+    print(f"THIRD-PARTY.txt: {len(table)} componenti")
 
 
 if __name__ == "__main__":
