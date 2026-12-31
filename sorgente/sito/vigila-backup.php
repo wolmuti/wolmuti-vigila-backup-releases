@@ -111,7 +111,7 @@ add_filter('the_content', function ($html) {
 
 /* Il riquadro che propone il file adatto al computer di chi legge, con lo stesso script delle altre pagine. Se il sito lo aggiunge già, non fa nulla. */
 add_filter('the_content', function ($html) {
-	if (strpos($html, 'WolmutiVigilaBackup_') === false || strpos($html, 'up-pagina') === false || strpos($html, 'class="wm-auto"') !== false) {
+	if (strpos($html, 'WolmutiVigilaBackup_') === false || strpos($html, 'up-pagina') === false || strpos($html, 'class="wm-auto"') !== false || !is_singular()) {
 		return $html;
 	}
 	$t = [
@@ -147,5 +147,9 @@ var primo=os[mio]?mio:nomi.filter(function(x){return os[x]})[0];if(!primo)return
 if(!tel&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){navigator.userAgentData.getHighEntropyValues(["architecture"]).then(function(v){if(v.architecture==="arm"){arch="arm";mostra(primo)}}).catch(function(){})}
 })();
 JS;
-	return substr_replace($html, '<div class="wm-auto" hidden data-t="' . esc_attr(wp_json_encode($t[$l] ?? $t['en'], JSON_UNESCAPED_UNICODE)) . '"></div>', $i, 0) . '<script>' . $js . '</script>';
+	/* In fondo alla pagina: dentro il contenuto WordPress cambierebbe i caratteri «&&». */
+	add_action('wp_footer', function () use ($js) {
+		echo '<script>' . $js . '</script>';
+	});
+	return substr_replace($html, '<div class="wm-auto" hidden data-t="' . esc_attr(wp_json_encode($t[$l] ?? $t['en'], JSON_UNESCAPED_UNICODE)) . '"></div>', $i, 0);
 }, 1003);
