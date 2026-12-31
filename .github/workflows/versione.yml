@@ -1,0 +1,34 @@
+# Mette nel repository i file già provati dal workflow «Pacchetti»: cartella v<versione>, che poi non si modifica più.
+name: Versione
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Numero dell'esecuzione di «Pacchetti» superata"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  cartella:
+    runs-on: ubuntu-latest
+    env: { RUN: "${{ inputs.run }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Solo da un'esecuzione superata di questo repository
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" -q '[.path, .conclusion, .head_repository.full_name] | join(" ")' \
+            | grep -x ".github/workflows/pacchetti.yml success $GITHUB_REPOSITORY"
+      - uses: actions/download-artifact@v7
+        with: { name: file, path: /tmp/file, run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - run: |
+          v=$(sed -n 's/.*"\(.*\)".*/\1/p' sorgente/vigila/__init__.py)
+          (cd /tmp/file && sha256sum -c SHA256.txt && ls WolmutiVigilaBackup_"$v"_*)
+          test ! -e "v$v/SHA256.txt"   # una versione pubblicata non si modifica
+          mkdir -p "v$v" && cp /tmp/file/* "v$v/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "v$v" && git commit -m "Versione $v: file provati nell'esecuzione $RUN" && git push
