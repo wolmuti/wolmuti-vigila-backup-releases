@@ -1,0 +1,80 @@
+
+
+<!doctype html>
+<html lang="it" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avvisi su Microsoft Teams · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="it-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menu">
+    <a href="it-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Inizio</a>
+    <a href="it-jobs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clienti</a>
+    <a href="it-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Mail non riconosciute<b>1</b></a>
+    <hr>
+    <a href="it-log.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registro</a>
+    <a href="it-guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guida e video</a>
+    <a href="it-settings.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Impostazioni</a>
+    <a href="it-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Assistenza</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Questa è una demo con clienti inventati: puoi premere tutto, nulla viene salvato né inviato.</span><a class="btn" href="https://wolmuti.com/it/wolmuti-vigila-backup/">Scaricala da wolmuti.com</a></div>
+
+
+
+<div class="head"><div><a href="it-settings.html" class="back">← Impostazioni</a><h1>Avvisi su Microsoft Teams</h1><p class="sub">In Teams crea un flusso di lavoro «quando si riceve una richiesta webhook» e incolla qui il suo indirizzo.</p></div></div>
+
+
+<form method="post" class="card pad form">
+  <input type="hidden" name="type" value="teams"><input type="hidden" name="original" value="">
+  
+<label class="field"><span>Nome</span>
+<input type="text" name="name" value="teams" placeholder="">
+</label>
+
+  
+    
+<label class="field"><span>Indirizzo del webhook</span>
+<input type="password" name="webhook_url" value="" placeholder="" required autocomplete="new-password">
+</label>
+
+  
+  <div class="wide stack">
+    <span class="legend">Avvisa per</span>
+    <div class="actions">
+<label class="check"><input type="checkbox" name="event_failed" value="1" checked><span>Backup falliti</span></label>
+
+<label class="check"><input type="checkbox" name="event_missing" value="1" checked><span>Mail mancanti</span></label>
+
+<label class="check"><input type="checkbox" name="event_warning" value="1" checked><span>Attenzione</span></label>
+
+<label class="check"><input type="checkbox" name="event_resolved" value="1" checked><span>Problemi risolti</span></label>
+</div>
+    <div class="actions">
+  <button class="btn primary" type="submit">Salva</button>
+  
+</div>
+  </div>
+</form>
+
+</main>
+<footer class="foot">
+  <span>Versione 0.3.0-beta.1</span>
+  <a href="it-settings.html#program">Cerca aggiornamenti</a>
+  <form method="get" data-demo="language"><label for="language">Lingua</label>
+    <select id="language" name="code"><option value="it" lang="it" selected>Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option></select>
+    <input type="hidden" name="next" value="/settings/channel/new?type=teams"><button type="submit">Applica</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+
+
+<!doctype html>
+<html lang="fr" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuel · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="fr-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menu">
+    <a href="fr-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Accueil</a>
+    <a href="fr-jobs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clients</a>
+    <a href="fr-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>E-mails non reconnus<b>1</b></a>
+    <hr>
+    <a href="fr-log.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</a>
+    <a href="fr-guide.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guide et vidéos</a>
+    <a href="fr-settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Réglages</a>
+    <a href="fr-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Assistance</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Ceci est une démo avec des clients inventés : vous pouvez tout essayer, rien n&#x27;est enregistré ni envoyé.</span><a class="btn" href="https://wolmuti.com/fr/wolmuti-vigila-backup-fr/">Téléchargez-la sur wolmuti.com</a></div>
+
+
+
+<div class="head"><div><a href="fr-guide.html" class="back">← Guide et vidéos</a><h1>Manuel</h1></div></div>
+<article class="card pad manual"><p>Wolmuti Vigila Backup lit la boîte e-mail qui reçoit les rapports de sauvegarde de vos clients et vous prévient si une sauvegarde a échoué, demande votre attention ou si son e-mail n&#39;est pas arrivé. Il fonctionne sous Windows, macOS et Linux, en cinq langues.</p>
+<p class="note">Ceci est une version <strong>BETA gratuite</strong> : elle peut contenir des erreurs. Ne vous fiez pas uniquement à Wolmuti Vigila Backup : continuez à vérifier les sauvegardes dans les programmes qui les exécutent et essayez de temps en temps de les restaurer.</p>
+<h2>1. Installer</h2>
+<p>Téléchargez le programme uniquement depuis wolmuti.com : la page propose elle-même le bon fichier pour votre ordinateur. À côté des fichiers se trouvent leurs empreintes SHA-256, pour vérifier que le téléchargement est intact.</p>
+<h3>Windows</h3>
+<p>Pour Windows 10 (à partir de la version 1809), Windows 11 et Windows Server 2019 ou ultérieurs. Utilisez le fichier <code>Windows_x64_setup.exe</code>, ou <code>Windows_arm64_setup.exe</code> si l&#39;ordinateur a un processeur ARM : en cas d&#39;erreur, l&#39;installateur vous le dit. Si « Windows a protégé votre ordinateur » apparaît, cliquez sur Informations complémentaires, puis sur Exécuter quand même : le programme n&#39;est pas encore signé numériquement. Une fois installé, il démarre avec l&#39;ordinateur, même si personne n&#39;a ouvert de session.</p>
+<h3>macOS</h3>
+<p>Pour macOS 13 ou ultérieur : un seul fichier, <code>macOS_universal.dmg</code>, pour tous les Mac. Ouvrez-le, faites glisser le programme dans Applications et ouvrez-le depuis ce dossier. La première fois, macOS peut le bloquer : allez dans Réglages Système, Confidentialité et sécurité, descendez et cliquez sur <strong>Ouvrir quand même</strong>. Ensuite, il démarre à l&#39;ouverture de votre session.</p>
+<h3>Linux</h3>
+<p>Pour les distributions avec systemd : Ubuntu 22.04, Debian 12, Fedora, Rocky et AlmaLinux 9, ou ultérieures. Les fichiers <code>x64</code> sont pour les processeurs Intel et AMD, <code>arm64</code> pour les processeurs ARM.</p>
+<ul>
+<li>Ubuntu, Debian et Mint : <code>sudo apt install ./nom-du-fichier.deb</code></li>
+<li>Fedora, Rocky et AlmaLinux : <code>sudo dnf install ./nom-du-fichier.rpm</code></li>
+</ul>
+<p>Le programme devient un service avec son propre utilisateur, sans droits d&#39;administrateur. État : <code>systemctl status vigila-backup</code>.</p>
+<h3>Version portable</h3>
+<p>Pour Windows et Linux. Extrayez l&#39;archive dans un dossier et lancez <code>vigila.exe</code> (<code>vigila</code> sous Linux). Elle surveille les sauvegardes seulement tant que la fenêtre reste ouverte et garde ses données à côté du programme, dans le dossier <code>Vigila Backup - dati</code>.</p>
+<h3>Premier démarrage</h3>
+<p>On l&#39;utilise depuis le navigateur, à l&#39;adresse <code>http://localhost:8420</code> : vous pouvez aussi l&#39;ouvrir depuis le menu Démarrer, les Applications ou la liste des programmes. Lisez et acceptez les conditions. La langue se change en bas à droite, le thème clair ou sombre dans <strong>Réglages</strong>.</p>
+<p>Vous voulez le voir avant de le configurer ? Cliquez sur <strong>Voir d&#39;abord un exemple</strong> : les clients et les e-mails sont inventés et disparaissent avec <strong>Revenir à vos données</strong>.</p>
+<h2>2. Connecter la boîte e-mail</h2>
+<p>Dans <strong>Réglages</strong>, cliquez sur <strong>Ajouter une boîte</strong> et saisissez serveur, utilisateur et mot de passe. À l&#39;enregistrement, le programme essaie tout de suite de se connecter et vous dit si cela fonctionne. Vous pouvez connecter autant de boîtes que vous voulez.</p>
+<ul>
+<li><strong>Gmail et Google Workspace</strong> : serveur <code>imap.gmail.com</code>, avec un mot de passe d&#39;application.</li>
+<li><strong>Microsoft 365</strong> : pas encore pris en charge, car Microsoft n&#39;accepte plus la connexion avec le seul mot de passe. Pour l&#39;instant, transférez les e-mails de sauvegarde vers une boîte d&#39;un autre fournisseur.</li>
+<li><strong>Autres fournisseurs</strong> : utilisez le serveur IMAP qu&#39;ils vous indiquent.</li>
+</ul>
+<p>Le programme lit seulement : il ne supprime pas, ne déplace pas et ne marque pas les e-mails comme lus. La première fois, il lit les 7 derniers jours.</p>
+<p>Si une boîte reste illisible pendant une demi-heure, vous recevez une alerte : sans e-mails, personne ne peut savoir comment vont les sauvegardes.</p>
+<h2>3. Choisir les sauvegardes à surveiller</h2>
+<p>Chaque sauvegarde à surveiller est une <strong>tâche</strong>. Le plus rapide est de partir d&#39;un e-mail déjà reçu : dans <strong>E-mails non reconnus</strong>, cliquez sur <strong>Créer une tâche à partir de cet e-mail</strong> ; expéditeur, objet et programme sont déjà remplis. Vérifiez que l&#39;objet ne contient pas de parties qui changent chaque jour, comme des dates ou des numéros.</p>
+<ul>
+<li><strong>Comment reconnaître l&#39;e-mail</strong> : expéditeur, texte de l&#39;objet ou texte de l&#39;e-mail. Si vous remplissez plusieurs champs, tous doivent correspondre. Avec <code>*@client.fr</code> vous acceptez toutes les adresses de ce domaine.</li>
+<li><strong>Quand il doit arriver</strong> : chaque jour, du lundi au vendredi, les jours de votre choix, ou au moins un toutes les quelques heures. Si l&#39;e-mail n&#39;est pas là à l&#39;heure prévue plus la tolérance, l&#39;alerte part.</li>
+<li><strong>Mots qui décident du résultat</strong> : utiles seulement si le programme ne comprend pas tout seul si une sauvegarde a réussi.</li>
+</ul>
+<h3>Programmes reconnus</h3>
+<p>Veeam, Acronis, Synology, Proxmox, Duplicati et Windows Server Backup. Pour tous les autres, scripts compris, le programme cherche dans l&#39;e-mail des mots comme « échec », « erreur » ou « terminé », en cinq langues.</p>
+<h2>4. Recevoir les alertes</h2>
+<p>Dans <strong>Réglages</strong>, choisissez où les recevoir : <strong>e-mail</strong>, <strong>Telegram</strong> ou <strong>Microsoft Teams</strong>, même ensemble. Pour chaque canal, vous décidez quelles alertes envoyer. Cliquez ensuite sur <strong>Envoyer une notification d&#39;essai</strong>.</p>
+<p>Dans <strong>Général</strong>, vous décidez à quelle fréquence répéter une alerte tant que le problème demeure et à quelle heure recevoir le résumé des sauvegardes à vérifier.</p>
+<p class="note">Activez <strong>Rapport quotidien</strong> : c&#39;est un message qui arrive chaque jour, même si tout va bien. S&#39;il manque un jour, l&#39;ordinateur qui surveille les sauvegardes est éteint, hors réseau ou arrêté, et n&#39;a pas d&#39;autre moyen de vous prévenir.</p>
+<h2>5. L&#39;utiliser chaque jour</h2>
+<p>La page <strong>Accueil</strong> met en haut ce qui a besoin de vous : rouge pour les sauvegardes échouées et les e-mails manquants, orange pour celles à vérifier, vert pour celles réussies. Le mot est toujours à côté de la couleur.</p>
+<p>Ouvrez une sauvegarde pour lire l&#39;e-mail original et l&#39;historique. <strong>Pris en charge</strong> arrête les rappels de ce problème ; <strong>Silence 24 heures</strong> arrête toutes ses alertes pendant un jour.</p>
+<p>Dans <strong>Clients</strong>, vous trouvez toutes les tâches avec leurs 14 derniers résultats et un champ de recherche. Dans <strong>Journal</strong>, vous voyez toutes les alertes, et celles qui n&#39;ont pas pu être envoyées.</p>
+<h2>6. Données et sécurité</h2>
+<p>Mails, historique, configuration et mots de passe restent sur votre ordinateur. Les mots de passe sont chiffrés, mais la clé est sur le même ordinateur, car le programme doit lire les e-mails tout seul : protégez l&#39;ordinateur et ses copies de sauvegarde. L&#39;archive des e-mails n&#39;est pas chiffrée.</p>
+<p>Où sont les données :</p>
+<ul>
+<li><strong>Windows</strong> : <code>C:\ProgramData\Vigila Backup</code>, accessible aux administrateurs seulement</li>
+<li><strong>macOS</strong> : <code>Bibliothèque/Application Support/Vigila Backup</code>, dans votre dossier de départ</li>
+<li><strong>Linux</strong> : <code>/var/lib/vigila-backup</code></li>
+</ul>
+<p>Pour tout sauvegarder, arrêtez le programme et copiez le dossier entier : il faut à la fois <code>config.yaml</code> et <code>vigila.key</code>. Pour emporter vos données dans un autre programme, cliquez sur <strong>Exporter les données</strong> dans <strong>Réglages</strong>.</p>
+<h3>L&#39;ouvrir depuis d&#39;autres ordinateurs</h3>
+<p>Au départ, la page s&#39;ouvre seulement sur l&#39;ordinateur où il est installé, et toute personne utilisant cet ordinateur peut l&#39;ouvrir. Pour ajouter un mot de passe, ou pour y accéder depuis le réseau, modifiez la partie <code>web</code> du fichier <code>config.yaml</code> et redémarrez le programme : avec <code>host: 0.0.0.0</code>, nom d&#39;utilisateur et mot de passe sont obligatoires. La liaison n&#39;est pas chiffrée : utilisez-la seulement sur un réseau de confiance ou à travers un VPN.</p>
+<h2>7. Mettre à jour, arrêter et désinstaller</h2>
+<p><strong>Mettre à jour</strong> : téléchargez la nouvelle version depuis wolmuti.com et installez-la par-dessus l&#39;ancienne. Configuration et historique sont conservés, et le programme copie l&#39;archive avant d&#39;en changer le format. Sous Windows, si la nouvelle version ne démarre pas, l&#39;installateur remet la précédente. Le programme vérifie une fois par jour s&#39;il existe une nouvelle version, mais ne se met pas à jour tout seul.</p>
+<p>Sur Mac, si vous aviez la 0.2.0, mettez l&#39;ancienne app <code>Vigila Backup</code> à la Corbeille après la mise à jour : elle s&#39;appelle maintenant <code>Wolmuti Vigila Backup</code>.</p>
+<p><strong>Désinstaller</strong> :</p>
+<ul>
+<li><strong>Windows</strong> : Paramètres, Applications, Wolmuti Vigila Backup, Désinstaller. On vous demande s&#39;il faut aussi supprimer les données.</li>
+<li><strong>macOS</strong> : dans <strong>Réglages</strong>, cliquez sur <strong>Arrêter Wolmuti Vigila Backup</strong>, puis mettez l&#39;app à la Corbeille. Pour supprimer aussi les données, supprimez le dossier indiqué ci-dessus.</li>
+<li><strong>Linux</strong> : <code>sudo apt remove vigila-backup</code> conserve les données, <code>sudo apt purge vigila-backup</code> les supprime. Sous Fedora et similaires, <code>sudo dnf remove vigila-backup</code> les conserve : pour les supprimer, supprimez le dossier indiqué ci-dessus.</li>
+</ul>
+<h2>8. Ce qui n&#39;a pas encore été testé</h2>
+<ul>
+<li>Les vrais e-mails de chaque programme de sauvegarde : la reconnaissance a été testée sur des exemples. Vérifiez les premiers résultats à la main.</li>
+<li>L&#39;installation sur des ordinateurs autres que ceux des tests automatiques.</li>
+<li>Une utilisation prolongée avec beaucoup de boîtes et de clients.</li>
+</ul>
+<h2>9. Assistance</h2>
+<p>Dans <strong>Assistance</strong>, vous pouvez écrire à wolmuti directement depuis le programme. <strong>Voir ce qui sera envoyé</strong> montre tout ce qui part avant l&#39;envoi. Le journal des erreurs part seulement si vous le choisissez. Ou écrivez à <strong>support@wolmuti.com</strong>.</p>
+<p>© 2026 Fly System di Toto Alex – wolmuti. Les noms d&#39;autres produits ne sont cités que pour indiquer la compatibilité et appartiennent à leurs titulaires respectifs. Wolmuti n&#39;est ni liée à eux ni approuvée par eux.</p></article>
+
+</main>
+<footer class="foot">
+  <span>Version 0.3.0-beta.1</span>
+  <a href="fr-settings.html#program">Rechercher des mises à jour</a>
+  <form method="get" data-demo="language"><label for="language">Langue</label>
+    <select id="language" name="code"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr" selected>Français</option><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option></select>
+    <input type="hidden" name="next" value="/guide/manual"><button type="submit">Appliquer</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

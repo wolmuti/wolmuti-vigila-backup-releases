@@ -1,0 +1,54 @@
+
+
+<!doctype html>
+<html lang="it" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="it-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menu">
+    <a href="it-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Inizio</a>
+    <a href="it-jobs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clienti</a>
+    <a href="it-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Mail non riconosciute<b>1</b></a>
+    <hr>
+    <a href="it-log.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registro</a>
+    <a href="it-guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guida e video</a>
+    <a href="it-settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Impostazioni</a>
+    <a href="it-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Assistenza</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Questa è una demo con clienti inventati: puoi premere tutto, nulla viene salvato né inviato.</span><a class="btn" href="https://wolmuti.com/it/wolmuti-vigila-backup/">Scaricala da wolmuti.com</a></div>
+
+
+
+<div class="head"><div><h1>Registro</h1><p class="sub">Tutto ciò che il programma ha segnalato e a chi non è riuscito a dirlo.</p></div>
+  <form method="get" data-demo="log" class="actions"><label class="field"><span>Mostra</span><select name="show">
+    <option value="all">Tutto</option><option value="problems">Solo problemi</option><option value="unsent" selected>Solo avvisi non inviati</option></select></label>
+    <button class="btn" type="submit" style="align-self: end">Filtra</button></form></div>
+<div class="card scroll"><table class="t">
+  <thead><tr><th scope="col">Quando</th><th scope="col">Avviso</th><th scope="col">Cliente</th><th scope="col">Invio</th></tr></thead>
+  <tbody><tr><td colspan="4" class="sub">Ancora nessun avviso.</td></tr></tbody>
+</table></div>
+
+</main>
+<footer class="foot">
+  <span>Versione 0.3.0-beta.1</span>
+  <a href="it-settings.html#program">Cerca aggiornamenti</a>
+  <form method="get" data-demo="language"><label for="language">Lingua</label>
+    <select id="language" name="code"><option value="it" lang="it" selected>Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option></select>
+    <input type="hidden" name="next" value="/log?show=unsent"><button type="submit">Applica</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

@@ -10,7 +10,9 @@ Che cosa mancava rispetto alle policy Wolmuti nella 0.2.0-beta.1, ora corretto: 
 - 31/12/2026, contrasto: bianco su #1C74BD 4,9 a 1, testo secondario sul fondo 6,3 a 1.
 - 31/12/2026, finestra a 1280 e a 390 punti, tema chiaro e scuro: nessuno scorrimento laterale, nessun errore del browser.
 - 31/12/2026, demo: 181 pagine in cinque lingue, nessun legame rotto, funziona con le regole di sicurezza del sito e non invia nulla.
-- Installazione, aggiornamento dalla 0.2.0-beta.1, primo avvio e disinstallazione: li ripete il workflow «Pacchetti» a ogni modifica, su Windows, macOS e Linux, con processori x64 e ARM.
+- 31/12/2026, installazione, aggiornamento dalla 0.2.0-beta.1, primo avvio e disinstallazione: superati nell'esecuzione 52929238581 del workflow «Pacchetti» su Windows (x64 e ARM), macOS (Apple Silicon e Intel), Ubuntu, Fedora e AlmaLinux (x64 e ARM). Si ripetono a ogni modifica.
+- 31/12/2026, virus: ClamAV su tutti i file della versione, nessuno trovato.
+- 31/12/2026, dati personali: l'informativa di wolmuti.com descrive già tutto ciò che il programma invia (installazione, uso giornaliero facoltativo, segnalazioni).
 
 ## Eccezioni e limiti
 - Programma non ancora firmato per Windows e macOS: lo dicono la pagina e il manuale. Arriva con la versione ufficiale.

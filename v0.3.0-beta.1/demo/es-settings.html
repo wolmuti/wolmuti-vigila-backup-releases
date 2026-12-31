@@ -1,0 +1,122 @@
+
+
+<!doctype html>
+<html lang="es" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajustes · Wolmuti Vigila Backup BETA</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.png"><meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<div class="app">
+<header class="side"><div>
+  <a class="name" href="es-index.html"><img class="light" src="assets/logo.png" alt=""><img class="dark" src="assets/logo-scuro.png" alt=""><span>Wolmuti Vigila Backup <span class="beta">BETA</span></span></a>
+  <nav aria-label="Menú">
+    <a href="es-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Inicio</a>
+    <a href="es-jobs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M22 21v-2a5 5 0 0 0-3-4.6"/></svg>Clientes</a>
+    <a href="es-unmatched.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Correos no reconocidos<b>1</b></a>
+    <hr>
+    <a href="es-log.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registro</a>
+    <a href="es-guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Guía y vídeos</a>
+    <a href="es-settings.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg>Ajustes</a>
+    <a href="es-support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Asistencia</a>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="notice info demo" id="avviso-demo" tabindex="-1" role="status"><span>Esta es una demo con clientes inventados: puedes pulsarlo todo, no se guarda ni se envía nada.</span><a class="btn" href="https://wolmuti.com/es/wolmuti-vigila-backup-es/">Descárgala de wolmuti.com</a></div>
+
+
+
+<div class="head"><h1>Ajustes</h1></div>
+
+
+<section class="section">
+  <div class="section-head"><h2>Buzones leídos <span class="count">· 1</span></h2>
+    <a class="btn" href="es-settings-mailbox-new.html">Añadir buzón</a></div>
+  <div class="card">
+    
+    <a class="row" href="es-settings-mailbox-0.html">
+      <span class="badge b-ok">OK</span>
+      <span class="main"><span class="title">backup@example.com</span><span class="meta">backup@example.com · imap.example.com:993 · INBOX</span></span>
+    </a>
+    
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Canales de aviso <span class="count">· 0</span></h2>
+    </div>
+  <div class="card">
+    <div class="empty">Ningún canal: los avisos solo se ven en esta página web.</div>
+  </div>
+  <div class="actions"><a class="btn" href="es-settings-channel-new-type-email.html">Añadir correo</a><a class="btn" href="es-settings-channel-new-type-telegram.html">Añadir Telegram</a><a class="btn" href="es-settings-channel-new-type-teams.html">Añadir Teams</a></div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Generales</h2><a class="btn" href="es-general.html">Editar</a></div>
+  <dl class="card pad grid">
+    <dt>Idioma</dt><dd>Español · Europe/Rome</dd>
+    <dt>Control del correo</dt><dd>Control cada 5 minutos</dd>
+    <dt>Archivo de configuración</dt><dd><code>config.yaml</code></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2>Estadísticas</h2>
+  <form method="post" class="card pad stack">
+    
+<label class="check"><input type="checkbox" name="install" value="1" checked><span>Mensaje anónimo en cada instalación o actualización (versión, sistema, procesador, idioma, país configurado)</span></label>
+
+    
+<label class="check"><input type="checkbox" name="usage" value="1"><span>Estadísticas de uso diarias con un código aleatorio. Si las desactivas, el código se borra también del servidor.</span></label>
+
+    <p class="sub">Los correos, clientes, direcciones y contraseñas no se envían nunca.</p>
+    <div class="actions"><button class="btn" type="submit">Guardar</button></div>
+  </form>
+</section>
+
+<section class="section">
+  <h2>Aspecto e idioma</h2>
+  <form method="post" data-demo="theme" class="card pad form">
+    <label class="field"><span>Tema</span><select name="theme"><option value="auto" selected>Como el ordenador</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
+    <label class="field"><span>Idioma de esta página</span><select name="code"><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="pt">Português</option><option value="es" selected>Español</option></select></label>
+    <div class="wide"><button class="btn" type="submit">Guardar</button></div>
+  </form>
+</section>
+
+<section class="section">
+  <h2>Tus datos</h2>
+  <form method="post" class="card pad stack"><p class="sub">Descarga todo en un archivo .zip con tablas CSV y archivos JSON, que cualquier programa puede abrir. Las contraseñas no están incluidas. Contiene correos y nombres de clientes: guárdalo con cuidado.</p>
+    <div class="actions"><button class="btn" type="submit">Exportar los datos</button></div></form>
+</section>
+
+<section class="section" id="program">
+  <h2>Programa</h2>
+  <div class="card pad stack">
+    <span>Wolmuti Vigila Backup <strong>0.3.0-beta.1</strong> <span class="beta">BETA</span></span>
+    <div class="actions">
+      <form method="post" class="inline"><button class="btn" type="submit">Buscar actualizaciones</button></form>
+      <a class="btn" href="es-guide-news.html">Novedades</a>
+      <a class="btn" href="es-license.html">Licencia y condiciones de la beta</a>
+      
+    </div>
+    
+  </div>
+</section>
+
+</main>
+<footer class="foot">
+  <span>Versión 0.3.0-beta.1</span>
+  <a href="es-settings.html#program">Buscar actualizaciones</a>
+  <form method="get" data-demo="language"><label for="language">Idioma</label>
+    <select id="language" name="code"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="es" lang="es" selected>Español</option></select>
+    <input type="hidden" name="next" value="/settings"><button type="submit">Aplicar</button></form>
+</footer>
+</div>
+<script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>
