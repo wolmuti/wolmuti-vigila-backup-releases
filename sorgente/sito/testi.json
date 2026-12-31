@@ -43,7 +43,11 @@
   "portatile": "portatile, si avvia senza installare",
   "x64": "processore Intel o AMD",
   "arm64": "processore ARM",
-  "manuale": "Manuale in italiano (PDF)"
+  "manuale": "Manuale in italiano (PDF)",
+  "scheda": [
+   "Backup · Tecnici",
+   "Legge le mail dei backup dei clienti e ti avvisa se uno è fallito o se la mail non è arrivata."
+  ]
  },
  "en": {
   "slug": "wolmuti-vigila-backup-en",
@@ -89,7 +93,11 @@
   "portatile": "portable, runs without installing",
   "x64": "Intel or AMD processor",
   "arm64": "ARM processor",
-  "manuale": "Manual in English (PDF)"
+  "manuale": "Manual in English (PDF)",
+  "scheda": [
+   "Backup · Technicians",
+   "Reads your customers' backup mails and alerts you when one failed or its mail did not arrive."
+  ]
  },
  "fr": {
   "slug": "wolmuti-vigila-backup-fr",
@@ -135,7 +143,11 @@
   "portatile": "portable, sans installation",
   "x64": "processeur Intel ou AMD",
   "arm64": "processeur ARM",
-  "manuale": "Manuel en français (PDF)"
+  "manuale": "Manuel en français (PDF)",
+  "scheda": [
+   "Sauvegarde · Techniciens",
+   "Lit les e-mails de sauvegarde des clients et vous prévient si l'une a échoué ou si l'e-mail n'est pas arrivé."
+  ]
  },
  "pt": {
   "slug": "wolmuti-vigila-backup-pt",
@@ -181,7 +193,11 @@
   "portatile": "portátil, sem instalar",
   "x64": "processador Intel ou AMD",
   "arm64": "processador ARM",
-  "manuale": "Manual em português (PDF)"
+  "manuale": "Manual em português (PDF)",
+  "scheda": [
+   "Backup · Técnicos",
+   "Lê os emails das cópias dos clientes e avisa-o se uma falhou ou se o email não chegou."
+  ]
  },
  "es": {
   "slug": "wolmuti-vigila-backup-es",
@@ -227,6 +243,10 @@
   "portatile": "portátil, sin instalar",
   "x64": "procesador Intel o AMD",
   "arm64": "procesador ARM",
-  "manuale": "Manual en español (PDF)"
+  "manuale": "Manual en español (PDF)",
+  "scheda": [
+   "Backup · Técnicos",
+   "Lee los correos de las copias de los clientes y te avisa si una ha fallado o si el correo no ha llegado."
+  ]
  }
 }
