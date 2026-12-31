@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ v.job.client }} · {{ v.job.name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <a href="/" style="text-decoration: none">{{ _('job.back') }}</a>
+    <h1 style="margin-top: 8px">{{ v.job.client }} · {{ v.job.name }}</h1>
+    <p class="sub">{{ [v.job.host, v.job.os, v.software]|select|join(' · ') }}</p>
+  </div>
+  <div class="actions">
+    {% if editable %}<a class="btn" href="/edit-job?key={{ v.job.key|urlencode }}">{{ _('form.edit') }}</a>{% endif %}
+    {% if v.muted %}
+      <form method="post" action="/jobs/{{ v.job.key }}/unmute" class="inline"><button class="btn" type="submit">{{ _('job.unmute') }}</button></form>
+    {% else %}
+      <form method="post" action="/jobs/{{ v.job.key }}/mute" class="inline"><button class="btn" type="submit">{{ _('job.mute') }}</button></form>
+    {% endif %}
+    {% if v.status.is_problem and not v.acked %}
+      <form method="post" action="/jobs/{{ v.job.key }}/ack" class="inline"><button class="btn primary" type="submit">{{ _('job.ack') }}</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card pad" style="display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+    <span class="badge b-{{ v.status.value }}">{{ _('status.' + v.status.value) }}</span>
+    {% if v.acked %}<span class="tag">{{ _('today.acked') }}</span>{% endif %}
+    {% if v.muted %}<span class="tag">{{ v.muted }}</span>{% endif %}
+    {% if last %}<span class="sub" style="margin: 0">{{ _('job.received', when=v.when) }} · {{ last.sender }} · {{ last.mailbox }}</span>{% endif %}
+  </div>
+  <p class="big">{{ v.detail }}</p>
+  {% if last %}
+  <details>
+    <summary style="cursor: pointer; color: var(--accent)">{{ _('job.show_mail') }}</summary>
+    <pre class="mail"><strong>{{ last.subject }}</strong>
+
+{{ last.body }}</pre>
+  </details>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2>{{ _('job.history') }}</h2>
+  <div class="card scroll">
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 18%">{{ _('col.date') }}</th><th scope="col" style="width: 14%">{{ _('col.result') }}</th><th scope="col">{{ _('col.detail') }}</th></tr></thead>
+      <tbody>
+      {% for r in history %}
+        <tr><td>{{ r.when }}</td><td class="t-{{ r.status }}" style="font-weight: 600">{{ _('status.' + r.status) }}</td><td>{{ r.summary or r.subject }}</td></tr>
+      {% else %}
+        <tr><td colspan="3" class="sub">{{ _('today.no_report') }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <h2>{{ _('job.settings') }}</h2>
+  <dl class="card pad grid">
+    <dt>{{ _('job.expected') }}</dt><dd>{{ schedule_text }}</dd>
+    <dt>{{ _('job.recognized_by') }}</dt><dd>{{ match_text }}</dd>
+  </dl>
+</section>
+
+{% if events %}
+<section class="section">
+  <h2>{{ _('job.events') }}</h2>
+  <div class="card">
+    {% for e in events %}<div class="row"><span class="when">{{ e.when }}</span><span class="main">{{ e.message }}</span></div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

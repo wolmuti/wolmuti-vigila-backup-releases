@@ -1,0 +1,132 @@
+# =============================================================================
+# Vigila Backup - configurazione / configuration
+# Dopo ogni modifica riavvia il servizio. / Restart the service after a change.
+# Le password possono stare qui (password:) o in una variabile d'ambiente
+# (password_env: NOME_VARIABILE). / Passwords can be written here (password:)
+# or read from an environment variable (password_env: VARIABLE_NAME).
+# =============================================================================
+
+language: it                 # it | en  (lingua di interfaccia e notifiche / UI and alert language)
+timezone: Europe/Rome
+poll_interval_minutes: 5     # ogni quanto leggere le caselle / how often mailboxes are read
+database: vigila.db          # relativo a questo file / relative to this file
+
+web:
+  host: 127.0.0.1            # 0.0.0.0 per accedere da altri PC / to reach it from other PCs
+  port: 8420
+  # public_url: http://server-backup:8420   # link nelle notifiche / link in alerts
+  # username: admin                          # obbligatori se host è 0.0.0.0 / required if host is 0.0.0.0
+  # password: cambiami
+
+# -----------------------------------------------------------------------------
+# Caselle da leggere: puoi aggiungerne quante vuoi.
+# Mailboxes to read: add as many as you need.
+# Gmail / Google Workspace: imap.gmail.com, password per le app / app password
+# Microsoft 365: outlook.office365.com (non ancora supportato: serve OAuth2 / not supported yet: needs OAuth2)
+# Vigila Backup legge soltanto: non cancella e non sposta le mail.
+# Vigila Backup only reads: mails are never deleted or moved.
+# -----------------------------------------------------------------------------
+mailboxes:
+  - name: backup-principale
+    host: imap.example.com
+    port: 993
+    ssl: true
+    username: backup@example.com
+    password_env: VIGILA_MAILBOX1_PASSWORD
+    folders: [INBOX]
+    initial_days: 7            # al primo avvio legge gli ultimi N giorni / first run reads last N days
+
+  # - name: backup-secondaria
+  #   host: imap.gmail.com
+  #   username: altri.backup@example.com
+  #   password: "xxxx xxxx xxxx xxxx"
+  #   folders: [INBOX, Backup]
+
+# -----------------------------------------------------------------------------
+# Notifiche / Notifications
+# events: failed, missing, warning, resolved (default: tutti / all)
+# -----------------------------------------------------------------------------
+notifications:
+  remind_every_hours: 12        # promemoria se il problema resta / reminder while still broken (0 = off)
+  notify_resolved: true         # avvisa quando torna OK / alert when back to OK
+  warning_digest_time: "08:30"  # warning raccolti in un riepilogo giornaliero (togli per riceverli subito)
+                                # warnings grouped in a daily digest (remove to get them immediately)
+  notify_unmatched_failures: true  # avvisa anche per mail di errore non associate a un job
+  channels:
+    - type: email
+      name: email-tecnici
+      smtp_host: smtp.example.com
+      smtp_port: 587
+      security: starttls        # starttls | ssl | none
+      username: vigila@example.com
+      password_env: VIGILA_SMTP_PASSWORD
+      from: vigila@example.com
+      to: [tecnico1@example.com, tecnico2@example.com]
+
+    # - type: telegram
+    #   name: telegram
+    #   bot_token_env: VIGILA_TELEGRAM_TOKEN
+    #   chat_id: "-1001234567890"
+    #   events: [failed, missing, resolved]
+
+    # - type: teams                # webhook di un Workflow di Teams / Teams Workflows webhook
+    #   name: teams-backup
+    #   webhook_url_env: VIGILA_TEAMS_WEBHOOK
+
+# -----------------------------------------------------------------------------
+# Clienti e job / Clients and jobs
+# match: tutte le regole scritte devono valere / every rule written must match
+#   senders:          uno o più mittenti, anche con * (es. *@cliente.it)
+#                     one or more senders, wildcards allowed
+#   subject_contains: almeno uno dei testi nell'oggetto / any of these in the subject
+#   body_contains:    almeno uno dei testi nel corpo / any of these in the body
+#   job_name / host:  nome job o macchina letti dalla mail / job or host read from the mail
+#   mailboxes:        solo da queste caselle / only from these mailboxes
+# schedule: quando deve arrivare la mail / when the mail is expected
+#   days: daily | weekdays | [mon, wed, fri] (anche / also: lun, mar, mer, gio, ven, sab, dom)
+#   deadline: "07:00"  tolerance_minutes: 30
+#   every_hours: 4      (per job che girano più volte al giorno / for jobs running several times a day)
+# software: veeam | acronis | synology | proxmox | duplicati | wsb | generic (facoltativo / optional)
+# rules: parole extra per decidere lo stato / extra words that decide the status
+# -----------------------------------------------------------------------------
+clients:
+  - name: Studio Rossi
+    jobs:
+      - name: Server
+        host: SRV-DC01
+        os: Windows Server 2022
+        software: veeam
+        match:
+          senders: ["veeam@studiorossi.example", "noreply@studiorossi.example"]
+          subject_contains: ["Backup giornaliero server"]
+        schedule:
+          days: daily
+          deadline: "07:00"
+          tolerance_minutes: 30
+
+  - name: Officina Verdi
+    jobs:
+      - name: NAS verso cloud
+        host: NAS-OFFICINA
+        os: Synology DSM 7
+        software: synology
+        match:
+          senders: ["*@officinaverdi.example"]
+          body_contains: ["Cloud-Offsite"]
+        schedule:
+          days: weekdays
+          deadline: "07:00"
+
+  - name: Agenzia Colombo
+    jobs:
+      - name: MacBook grafica
+        host: MBP-GIULIA
+        os: macOS 14
+        software: generic
+        match:
+          senders: ["backup-report@agenziacolombo.example"]
+          subject_contains: ["MBP-GIULIA"]
+        schedule:
+          every_hours: 26
+        rules:
+          failed: ["Backup failed", "Destination unavailable"]

@@ -1,0 +1,15 @@
+{% macro field(name, label, value='', type='text', hint='', required=False, placeholder='', wide=False) %}
+<label class="field{{ ' wide' if wide }}"><span>{{ label }}</span>
+<input type="{{ type }}" name="{{ name }}" value="{{ '' if type == 'password' else (value if value is not none else '') }}" placeholder="{{ placeholder }}"{{ ' required' if required }}{% if type == 'password' %} autocomplete="new-password"{% endif %}>
+{% if hint %}<small>{{ hint }}</small>{% endif %}</label>
+{% endmacro %}
+{% macro area(name, label, value='', hint='', rows=2) %}
+<label class="field wide"><span>{{ label }}</span><textarea name="{{ name }}" rows="{{ rows }}">{{ value or '' }}</textarea>
+{% if hint %}<small>{{ hint }}</small>{% endif %}</label>
+{% endmacro %}
+{% macro check(name, label, on=False, type='checkbox', value='1', required=False) %}
+<label class="check"><input type="{{ type }}" name="{{ name }}" value="{{ value }}"{{ ' checked' if on }}{{ ' required' if required }}><span>{{ label }}</span></label>
+{% endmacro %}
+{% macro recent(items, label) %}
+<span class="recent" role="img" aria-label="{{ label }}: {% for r in items %}{{ r.text }}{{ ', ' if not loop.last }}{% endfor %}">{% for r in items %}<i class="r-{{ r.status }}" title="{{ r.when }}: {{ r.text }}"></i>{% endfor %}</span>
+{% endmacro %}

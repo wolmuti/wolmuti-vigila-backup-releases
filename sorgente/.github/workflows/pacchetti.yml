@@ -1,0 +1,276 @@
+# Prova il codice, compila Vigila Backup per Windows, macOS e Linux, prova ogni pacchetto e raccoglie i file.
+# Un tag v<versione> crea una bozza di release: si pubblica a mano, dopo le prove.
+name: Pacchetti
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pacchetti-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: pyproject.toml }
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: pyproject.toml }
+      - name: Compila
+        run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
+          pip install ".[build]"
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+      - name: Installer e versione portatile
+        run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
+          $v = [regex]::Match((Get-Content vigila/__init__.py -Raw), '"(.+)"').Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --version 6.4.3 -y --no-progress }
+          New-Item -ItemType Directory -Force dist/legal, dist/uscita | Out-Null
+          foreach ($f in "CONDIZIONI-IT.txt", "CONDITIONS-EN.txt") {
+            Get-Content "legal/$f" -Encoding utf8 | Set-Content "dist/legal/$f" -Encoding utf8BOM
+          }
+          & $iscc /Qp "/DVersione=$v" pacchetti\windows\installer.iss
+          $p = "dist/portatile/Vigila Backup"
+          New-Item -ItemType Directory -Force dist/portatile | Out-Null
+          Copy-Item dist/vigila $p -Recurse
+          Copy-Item pacchetti/PORTATILE.txt "$p/portable.txt"
+          Copy-Item legal/LICENZA-LICENSE.txt, THIRD-PARTY.txt $p
+          Compress-Archive $p "dist/uscita/VigilaBackup_${v}_x64-portable.zip"
+      - name: Prova il programma
+        run: python pacchetti/prova.py dist/vigila/vigila.exe --rete
+      - name: Prova installazione, aggiornamento e disinstallazione
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = (Get-Item dist/uscita/*-setup.exe).FullName
+          $app = "$env:ProgramFiles\Vigila Backup"; $data = "$env:ProgramData\Vigila Backup"
+          function Installa {
+            $r = Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=it /LOG=$env:TEMP\setup.log" -Wait -PassThru
+            if ($r.ExitCode) { Get-Content $env:TEMP\setup.log; throw "Installer: $($r.ExitCode)" }
+            Invoke-RestMethod http://localhost:8420/health
+          }
+          Installa
+          if ((Invoke-WebRequest http://localhost:8420/ -UseBasicParsing).Content -notmatch "Vigila Backup BETA · by wolmuti") { throw "Pagina errata" }
+          $task = Get-ScheduledTask "Vigila Backup"
+          if ($task.Principal.UserId -ne "SYSTEM" -or $task.State -ne "Running") { throw "Attivita: $($task.Principal.UserId) $($task.State)" }
+          icacls $data
+          if ((icacls $data) -match "Users|Everyone") { throw "Cartella dei dati leggibile da tutti" }
+          Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Vigila Backup.url" | Out-Null
+          Add-Content "$data\config.yaml" "# segno"
+          Installa
+          if (-not (Select-String "# segno" "$data\config.yaml" -Quiet)) { throw "Configurazione persa" }
+          Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 5
+          if (Get-ScheduledTask "Vigila Backup" -ErrorAction SilentlyContinue) { throw "Attivita rimasta" }
+          if (Test-Path "$app\vigila.exe") { throw "Programma rimasto" }
+          if (-not (Test-Path "$data\config.yaml")) { throw "Dati cancellati senza chiedere" }
+      - name: Prova la versione portatile
+        run: |
+          $ErrorActionPreference = "Stop"
+          Expand-Archive dist/uscita/*-portable.zip $env:TEMP/portatile
+          $exe = "$env:TEMP\portatile\Vigila Backup\vigila.exe"
+          $p = Start-Process $exe -PassThru
+          foreach ($i in 1..40) { try { Invoke-RestMethod http://localhost:8420/health; $ok = $true; break } catch { Start-Sleep 1 } }
+          if (-not $ok) { throw "Non risponde" }
+          if (-not (Test-Path "$env:TEMP\portatile\Vigila Backup\Vigila Backup - dati\config.yaml")) { throw "Dati fuori posto" }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/uscita/*, if-no-files-found: error }
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, nome: AppleSilicon }
+          - { runner: macos-15-intel, nome: Intel }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: pyproject.toml }
+      - name: Compila
+        run: |
+          pip install ".[build]"
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+          codesign --verify --deep "dist/Vigila Backup.app"
+      - name: Immagine disco
+        run: |
+          v=$(sed -n 's/.*"\(.*\)".*/\1/p' vigila/__init__.py)
+          mkdir -p dist/dmg dist/uscita
+          ditto "dist/Vigila Backup.app" "dist/dmg/Vigila Backup.app"
+          ln -s /Applications dist/dmg/Applications
+          cp legal/LICENZA-LICENSE.txt THIRD-PARTY.txt dist/dmg/
+          for i in 1 2 3; do
+            hdiutil create -volname "Vigila Backup BETA" -srcfolder dist/dmg -format UDZO -ov "dist/uscita/VigilaBackup_${v}_macOS-${{ matrix.nome }}.dmg" && break
+            sleep 10
+          done
+      - name: Prova il programma
+        run: python pacchetti/prova.py "dist/Vigila Backup.app/Contents/MacOS/vigila" --rete
+      - name: Prova installazione, avvio automatico e chiusura
+        run: |
+          set -e
+          hdiutil attach dist/uscita/*.dmg -mountpoint /tmp/vigila -nobrowse
+          ditto "/tmp/vigila/Vigila Backup.app" "/Applications/Vigila Backup.app"
+          hdiutil detach /tmp/vigila
+          open "/Applications/Vigila Backup.app"
+          curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health; echo
+          curl -sSL http://localhost:8420/ | grep "BETA · by wolmuti</title>"
+          launchctl print "gui/$(id -u)/com.wolmuti.vigilabackup" | grep "state = running"
+          test "$(stat -f %Lp "$HOME/Library/Application Support/Vigila Backup")" = 700
+          # rifiutare le condizioni chiude il programma, e launchd non lo riavvia
+          curl -sS -X POST http://localhost:8420/welcome/refuse | grep -E "Vigila Backup (has closed|si è chiuso)" | head -1
+          sleep 12
+          if curl -s http://localhost:8420/health; then echo 'Ancora in funzione'; exit 1; fi
+          # riaprirlo lo rimette in funzione
+          open "/Applications/Vigila Backup.app"
+          curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health; echo
+      - name: Diagnosi
+        if: failure()
+        run: |
+          ps axo pid,ppid,etime,stat,command | grep -iE "vigila|osascript|/open" | grep -v grep || true
+          ls -l "$HOME/Library/LaunchAgents" || true
+          launchctl print "gui/$(id -u)/com.wolmuti.vigilabackup" || true
+          tail -50 "$HOME/Library/Application Support/Vigila Backup/logs/vigila.log" || true
+          log show --last 3m --style compact --predicate 'eventMessage CONTAINS[c] "vigilabackup"' | tail -60 || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "macos-${{ matrix.nome }}", path: dist/uscita/*, if-no-files-found: error }
+
+  linux:
+    runs-on: ubuntu-latest
+    container: almalinux:9   # glibc 2.34: il programma gira anche su Ubuntu 22.04, Debian 12 e successivi
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila
+        run: |
+          dnf install -y python3.12 python3.12-pip binutils
+          python3.12 -m venv /tmp/v && . /tmp/v/bin/activate
+          pip install ".[build]"
+          python pacchetti/terze_parti.py
+          python -m PyInstaller --noconfirm --clean pacchetti/vigila.spec
+          python pacchetti/prova.py dist/vigila/vigila --rete
+      - name: Pacchetti deb, rpm e portatile
+        env: { NFPM: 2.43.4 }
+        run: |
+          curl -fsSLo /tmp/nfpm.rpm "https://github.com/goreleaser/nfpm/releases/download/v$NFPM/nfpm-$NFPM-1.x86_64.rpm"
+          rpm -i /tmp/nfpm.rpm
+          export VERSIONE=$(sed -n 's/.*"\(.*\)".*/\1/p' vigila/__init__.py)
+          mkdir -p dist/uscita "dist/portatile/Vigila Backup"
+          chmod 755 pacchetti/linux/*.sh
+          nfpm package -f pacchetti/linux/nfpm.yaml -p deb -t "dist/uscita/VigilaBackup_${VERSIONE}_Linux_amd64.deb"
+          nfpm package -f pacchetti/linux/nfpm.yaml -p rpm -t "dist/uscita/VigilaBackup_${VERSIONE}_Linux_x86_64.rpm"
+          cp -r dist/vigila/. "dist/portatile/Vigila Backup/"
+          cp pacchetti/PORTATILE.txt "dist/portatile/Vigila Backup/portable.txt"
+          cp legal/LICENZA-LICENSE.txt THIRD-PARTY.txt "dist/portatile/Vigila Backup/"
+          tar -C dist/portatile -czf "dist/uscita/VigilaBackup_${VERSIONE}_Linux_portable.tar.gz" "Vigila Backup"
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/uscita/*, if-no-files-found: error }
+
+  prova-deb:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: linux }
+      - name: Prova installazione, aggiornamento e rimozione
+        run: |
+          sha256sum *.deb
+          attendi() { curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health; echo; }
+          sudo apt-get install -y ./*.deb
+          attendi
+          systemctl is-active vigila-backup; systemctl is-enabled vigila-backup
+          test "$(systemctl show -p User --value vigila-backup)" = vigila-backup
+          curl -sSL http://localhost:8420/ | grep "BETA · by wolmuti</title>"
+          sudo stat -c '%a %U' /var/lib/vigila-backup | grep "700 vigila-backup"
+          sudo sh -c 'echo "# segno" >> /var/lib/vigila-backup/config.yaml'
+          sudo apt-get install -y --reinstall ./*.deb
+          attendi
+          sudo apt-get remove -y vigila-backup
+          if systemctl is-active vigila-backup; then echo 'Servizio rimasto'; exit 1; fi
+          sudo grep "# segno" /var/lib/vigila-backup/config.yaml
+          sudo apt-get purge -y vigila-backup
+          test ! -e /var/lib/vigila-backup
+      - name: Prova la versione portatile
+        run: |
+          tar xzf *_portable.tar.gz && cd "Vigila Backup"
+          ./vigila & sleep 1
+          curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health
+          test -f "Vigila Backup - dati/config.yaml"
+          kill %1
+
+  prova-rpm:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        immagine: ["almalinux:9", "fedora:latest"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.immagine }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: linux }
+      - name: Prova installazione e rimozione (nei contenitori systemd non c'è)
+        run: |
+          dnf install -y ./*.rpm
+          id vigila-backup
+          vigila-backup --version
+          (vigila-backup --config /tmp/v/config.yaml run & echo $! > /tmp/pid)
+          curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health
+          kill "$(cat /tmp/pid)"
+          dnf remove -y vigila-backup
+          test ! -e /opt/vigila-backup/vigila
+
+  raccolta:
+    needs: [test, windows, macos, prova-deb, prova-rpm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: file, merge-multiple: true }
+      - name: Licenza, manuali e impronte
+        run: |
+          v=$(sed -n 's/.*"\(.*\)".*/\1/p' vigila/__init__.py)
+          cp legal/LICENZA-LICENSE.txt "docs/Manuale-Vigila-Backup-$v-ITA.pdf" "docs/User-Guide-Vigila-Backup-$v-ENG.pdf" file/
+          cd file && sha256sum * > /tmp/SHA256.txt && mv /tmp/SHA256.txt . && cat SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: VigilaBackup, path: file/*, if-no-files-found: error }
+      - name: Bozza di release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" file/* --draft --prerelease --title "Vigila Backup $GITHUB_REF_NAME BETA" --notes-file NOVITA.md

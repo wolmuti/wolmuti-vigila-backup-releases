@@ -1,0 +1,30 @@
+[Unit]
+Description=Vigila Backup BETA by wolmuti
+Documentation=https://wolmuti.com
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=vigila-backup
+Group=vigila-backup
+StateDirectory=vigila-backup
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/vigila-backup
+# Facoltativo: variabili usate da password_env / Optional: variables used by password_env
+EnvironmentFile=-/etc/default/vigila-backup
+ExecStart=/opt/vigila-backup/vigila --config /var/lib/vigila-backup/config.yaml run
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

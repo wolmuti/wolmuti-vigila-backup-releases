@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_form.html" import field, area, check %}
+{% block title %}{{ _('nav.support') }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ _('nav.support') }}</h1><p class="sub">{{ _('support.help', email=email) }}</p></div></div>
+{% if sent %}<div class="notice ok">{{ sent }}</div>{% endif %}
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+{% if text %}<section class="section"><h2>{{ _('support.copy', email=email) }}</h2><pre class="card pad mail">{{ text }}</pre></section>{% endif %}
+<form method="post" action="/support" class="card pad form">
+  <div class="field wide"><span>{{ _('support.kind') }}</span><div class="actions">
+    {% for k in ('problema', 'feedback', 'idea') %}{{ check('kind', _('support.' + k), (values.kind or 'problema') == k, 'radio', k) }}{% endfor %}
+  </div></div>
+  {{ area('message', _('support.message'), values.message, rows=6) }}
+  {{ field('name', _('support.name'), values.name) }}
+  {{ field('email', _('support.email'), values.email, 'email') }}
+  <div class="wide stack">
+    {{ check('log', _('support.log'), values.log) }}
+    <details><summary>{{ _('support.show_log') }}</summary><pre class="mail">{{ log or _('support.empty_log') }}</pre></details>
+    <div class="actions"><button class="btn primary" type="submit">{{ _('support.send') }}</button></div>
+  </div>
+</form>
+{% endblock %}

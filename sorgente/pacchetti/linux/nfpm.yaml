@@ -1,0 +1,26 @@
+name: vigila-backup
+arch: amd64
+platform: linux
+version: ${VERSIONE}
+section: admin
+maintainer: wolmuti <support@wolmuti.com>
+vendor: wolmuti
+homepage: https://wolmuti.com
+license: LicenseRef-wolmuti
+description: |
+  Vigila Backup BETA by wolmuti
+  Legge le mail dei backup dei clienti e avvisa se mancano o segnalano errori.
+  Reads customer backup report mails and alerts when they are missing or report errors.
+recommends: [xdg-utils]
+contents:
+  - { src: dist/vigila/, dst: /opt/vigila-backup, type: tree }
+  - { src: /opt/vigila-backup/vigila, dst: /usr/bin/vigila-backup, type: symlink }
+  - { src: pacchetti/linux/vigila-backup.service, dst: /usr/lib/systemd/system/vigila-backup.service }
+  - { src: pacchetti/linux/vigila-backup.desktop, dst: /usr/share/applications/vigila-backup.desktop }
+  - { src: pacchetti/icone/icona.png, dst: /usr/share/icons/hicolor/512x512/apps/vigila-backup.png }
+  - { src: legal/LICENZA-LICENSE.txt, dst: /usr/share/doc/vigila-backup/copyright }
+  - { src: THIRD-PARTY.txt, dst: /usr/share/doc/vigila-backup/THIRD-PARTY.txt }
+scripts:
+  postinstall: pacchetti/linux/dopo-installazione.sh
+  preremove: pacchetti/linux/prima-rimozione.sh
+  postremove: pacchetti/linux/dopo-rimozione.sh

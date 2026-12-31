@@ -1,0 +1,13 @@
+VIGILA BACKUP BETA by wolmuti - versione portatile / portable version
+
+ITALIANO
+Non si installa. Avvia "vigila" (su Windows vigila.exe) e lascia aperta la finestra: i backup vengono controllati
+solo mentre il programma è in funzione. La pagina si apre nel browser: http://localhost:8420
+I dati stanno nella cartella "Vigila Backup - dati", accanto al programma. Lascia insieme tutti i file.
+
+ENGLISH
+Nothing to install. Start "vigila" (vigila.exe on Windows) and keep the window open: backups are monitored only while
+the program is running. The page opens in your browser: http://localhost:8420
+Data are kept in the "Vigila Backup - dati" folder, next to the program. Keep all the files together.
+
+support@wolmuti.com - https://wolmuti.com

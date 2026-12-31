@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ _('unmatched.title') }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ _('unmatched.title') }}</h1><p class="sub">{{ _('unmatched.help') }}</p></div></div>
+<div class="card scroll">
+  <table class="t">
+    <thead><tr>
+      <th scope="col" style="width: 14%">{{ _('col.date') }}</th>
+      <th scope="col" style="width: 12%">{{ _('col.result') }}</th>
+      <th scope="col" style="width: 22%">{{ _('col.sender') }}</th>
+      <th scope="col">{{ _('col.subject') }}</th>
+      <th scope="col" style="width: 12%">{{ _('col.software') }}</th>
+      <th scope="col" style="width: 12%">{{ _('col.mailbox') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.when }}</td>
+        <td class="t-{{ r.status }}" style="font-weight: 600">{{ _('status.' + r.status) }}</td>
+        <td style="overflow-wrap: anywhere">{{ r.sender }}</td>
+        <td>{{ r.subject }}{% if editable %}<br><a href="/edit-job?mail={{ r.id }}">{{ _('unmatched.create') }}</a>{% endif %}</td>
+        <td>{{ r.software }}</td>
+        <td>{{ r.mailbox }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="sub">{{ _('unmatched.empty') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+<div class="actions">
+  <button class="btn primary" type="submit">{{ _('form.save') }}</button>
+  {% if index is defined and index != 'new' or key %}
+  <details class="danger"><summary class="btn">{{ _('form.delete') }}</summary>
+    <button class="btn" type="submit" name="delete" value="1" formnovalidate>{{ _('form.delete_confirm') }}</button></details>
+  {% endif %}
+</div>

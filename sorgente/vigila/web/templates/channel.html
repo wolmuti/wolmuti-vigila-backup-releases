@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_form.html" import field, check %}
+{% block title %}{{ _('channel.' + kind) }}{% endblock %}
+{% block content %}
+<div class="head"><div><a href="/settings" class="back">← {{ _('settings.title') }}</a><h1>{{ _('channel.' + kind) }}</h1><p class="sub">{{ _('channel.' + kind + '_help') }}</p></div></div>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+{% set keep = _('form.keep') if index != 'new' else '' %}
+<form method="post" class="card pad form">
+  <input type="hidden" name="type" value="{{ kind }}"><input type="hidden" name="original" value="{{ original }}">
+  {{ field('name', _('channel.name'), v.name or kind) }}
+  {% if kind == 'email' %}
+    {{ field('to', _('channel.to'), v.to, required=True, placeholder='tecnico@example.com') }}
+    {{ field('from', _('channel.from'), v['from'], required=True, placeholder='vigila@example.com') }}
+    {{ field('smtp_host', _('channel.smtp_host'), v.smtp_host, required=True, placeholder='smtp.example.com') }}
+    <label class="field"><span>{{ _('channel.security') }}</span><select name="security">
+      {% for s in ('starttls', 'ssl', 'none') %}<option value="{{ s }}"{{ ' selected' if v.security == s }}>{{ _('channel.security_' + s) }}</option>{% endfor %}</select></label>
+    {{ field('smtp_port', _('mailbox.port'), v.smtp_port, 'number', '587 STARTTLS, 465 SSL') }}
+    {{ field('username', _('mailbox.username'), v.username) }}
+    {{ field('password', _('mailbox.password'), type='password', hint=keep) }}
+  {% elif kind == 'telegram' %}
+    {{ field('chat_id', _('channel.chat_id'), v.chat_id, required=True) }}
+    {{ field('bot_token', _('channel.bot_token'), type='password', hint=keep, required=index == 'new') }}
+  {% else %}
+    {{ field('webhook_url', _('channel.webhook'), type='password', hint=keep, required=index == 'new') }}
+  {% endif %}
+  <div class="wide stack">
+    <span class="legend">{{ _('channel.events') }}</span>
+    <div class="actions">{% for e in events %}{{ check('event_' + e, _('event.' + e), v['event_' + e]) }}{% endfor %}</div>
+    {% include "_save.html" %}
+  </div>
+</form>
+{% endblock %}

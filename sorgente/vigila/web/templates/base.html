@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Vigila Backup{% endblock %} · Vigila Backup BETA · by wolmuti</title>
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D4ED8' stroke-width='2.4'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.4 7.9-8 9-4.6-1.1-8-4.5-8-9V6z'/%3E%3C/svg%3E">
+{% if refresh %}<meta http-equiv="refresh" content="60">{% endif %}
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="/">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 7.9-8 9-4.6-1.1-8-4.5-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
+      Vigila Backup <span class="beta">BETA</span> <small>by wolmuti</small>
+    </a>
+    {% if accepted %}<nav aria-label="Menu">
+      <a href="/" class="{{ 'active' if page == 'today' }}">{{ _('nav.today') }}</a>
+      <a href="/jobs" class="{{ 'active' if page == 'jobs' }}">{{ _('nav.clients') }}</a>
+      <a href="/unmatched" class="{{ 'active' if page == 'unmatched' }}">{{ _('nav.unmatched') }}{% if unmatched_count %} ({{ unmatched_count }}){% endif %}</a>
+      <a href="/settings" class="{{ 'active' if page == 'settings' }}">{{ _('nav.settings') }}</a>
+      <a href="/support" class="{{ 'active' if page == 'support' }}">{{ _('nav.support') }}</a>
+    </nav>{% endif %}
+    <div class="right">
+      <a href="/lang/it?next={{ (request.url.path if request.method == "GET" else "/")|urlencode }}" class="{{ 'on' if lang == 'it' }}">IT</a>
+      <a href="/lang/en?next={{ (request.url.path if request.method == "GET" else "/")|urlencode }}" class="{{ 'on' if lang == 'en' }}">EN</a>
+    </div>
+  </div>
+</header>
+<main>
+{% for name, err in mailbox_errors.items() %}
+  <div class="notice">{{ _('today.mailbox_error', name=name, error=err) }}</div>
+{% endfor %}
+{% if demo %}<div class="notice demo"><span>{{ _('demo.banner') }}</span><form method="post" action="/demo" class="inline"><button class="btn" type="submit">{{ _('demo.stop') }}</button></form></div>{% endif %}
+{% if update and page == 'today' %}<div class="notice ok">{{ _('update.available', version=update.version) }} <a href="{{ update.page }}" target="_blank" rel="noopener">{{ _('update.page') }}</a></div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer><span>Vigila Backup {{ version }} BETA · by wolmuti</span><a href="https://wolmuti.com" target="_blank" rel="noopener">wolmuti.com</a><a href="mailto:support@wolmuti.com">support@wolmuti.com</a></footer>
+</body>
+</html>

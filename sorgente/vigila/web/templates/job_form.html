@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% from "_form.html" import field, area, check %}
+{% block title %}{{ _('jobform.title') }}{% endblock %}
+{% block content %}
+<div class="head"><div><a href="/jobs" class="back">← {{ _('clients.title') }}</a><h1>{{ _('jobform.title') }}</h1></div></div>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+<form method="post" class="card pad form">
+  <label class="field"><span>{{ _('col.client') }}</span><input name="client" value="{{ v.client }}" list="clients" required>
+    <datalist id="clients">{% for c in clients %}<option value="{{ c }}">{% endfor %}</datalist></label>
+  {{ field('name', _('jobform.name'), v.name, required=True, placeholder='Server') }}
+  {{ field('host', _('jobform.host'), v.host) }}
+  {{ field('os', _('jobform.os'), v.os) }}
+  <label class="field"><span>{{ _('jobform.software') }}</span><select name="software"><option value="">{{ _('software.auto') }}</option>
+    {% for s in software %}<option value="{{ s }}"{{ ' selected' if v.software == s }}>{{ _('software.' + s) }}</option>{% endfor %}</select></label>
+
+  <h2 class="wide">{{ _('jobform.match') }}</h2>
+  <p class="sub wide">{{ _('jobform.match_help') }}</p>
+  {{ area('senders', _('jobform.senders'), v.senders, _('jobform.senders_hint')) }}
+  {{ area('subject_contains', _('jobform.subject'), v.subject_contains, _('form.per_line')) }}
+  {{ area('body_contains', _('jobform.body'), v.body_contains, _('form.per_line')) }}
+
+  <h2 class="wide">{{ _('jobform.when') }}</h2>
+  <div class="wide stack">
+    {{ check('when', _('jobform.daily'), v.when == 'daily', 'radio', 'daily') }}
+    {{ check('when', _('jobform.weekdays'), v.when == 'weekdays', 'radio', 'weekdays') }}
+    {{ check('when', _('jobform.days'), v.when == 'days', 'radio', 'days') }}
+    <div class="actions indent">{% for d in days %}{{ check('day_' + d, _('days.' + d), v['day_' + d]) }}{% endfor %}</div>
+    {{ check('when', _('jobform.hours'), v.when == 'hours', 'radio', 'hours') }}
+    {{ check('when', _('jobform.never'), v.when == 'never', 'radio', 'never') }}
+  </div>
+  {{ field('deadline', _('jobform.deadline'), v.deadline, 'time') }}
+  {{ field('tolerance', _('jobform.tolerance'), v.tolerance, 'number') }}
+  {{ field('every_hours', _('jobform.every_hours'), v.every_hours, 'number') }}
+
+  <details class="wide"><summary>{{ _('jobform.words') }}</summary>
+    <p class="sub">{{ _('jobform.words_help') }}</p><div class="form">
+    {{ area('words_failed', _('status.failed'), v.words_failed, _('form.per_line')) }}
+    {{ area('words_warning', _('status.warning'), v.words_warning, _('form.per_line')) }}
+    {{ area('words_ok', _('status.ok'), v.words_ok, _('form.per_line')) }}</div>
+  </details>
+  <div class="wide stack">
+    {{ check('enabled', _('jobform.enabled'), v.enabled) }}
+    {% if key %}<p class="sub">{{ _('jobform.delete_help') }}</p>{% endif %}
+    {% include "_save.html" %}
+  </div>
+</form>
+{% endblock %}

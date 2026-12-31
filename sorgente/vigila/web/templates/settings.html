@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% from "_form.html" import check %}
+{% block title %}{{ _('settings.title') }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ _('settings.title') }}</h1></div>
+{% if message %}<div class="notice {{ 'ok' if ok }}">{{ message }}</div>{% endif %}
+
+<section class="section">
+  <div class="section-head"><h2>{{ _('settings.mailboxes') }} <span class="count">· {{ cfg.mailboxes|length }}</span></h2>
+    {% if editable %}<a class="btn" href="/settings/mailbox/new">{{ _('settings.add_mailbox') }}</a>{% endif %}</div>
+  <div class="card">
+    {% for mb in cfg.mailboxes %}
+    <a class="row" {% if editable %}href="/settings/mailbox/{{ loop.index0 }}"{% endif %}>
+      <span class="badge {{ 'b-failed' if mb.name in mailbox_errors else 'b-ok' }}">{{ _('settings.error') if mb.name in mailbox_errors else 'OK' }}</span>
+      <span class="main"><span class="title">{{ mb.name }}</span><span class="meta">{{ mb.username }} · {{ mb.host }}:{{ mb.port }} · {{ mb.folders|join(', ') }}</span></span>
+    </a>
+    {% else %}<div class="empty">{{ _('settings.no_mailbox') }}</div>{% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>{{ _('settings.channels') }} <span class="count">· {{ cfg.notifications.channels|length }}</span></h2>
+    {% if cfg.notifications.channels %}<form method="post" action="/settings/test" class="inline"><button class="btn" type="submit">{{ _('settings.test') }}</button></form>{% endif %}</div>
+  <div class="card">
+    {% for ch in cfg.notifications.channels %}
+    <a class="row" {% if editable %}href="/settings/channel/{{ loop.index0 }}"{% endif %}>
+      <span class="tag">{{ ch.type }}</span>
+      <span class="main"><span class="title">{{ ch.name }}</span><span class="meta">{% for e in ch.events %}{{ _('event.' + e) }}{{ ', ' if not loop.last }}{% endfor %}</span></span>
+    </a>
+    {% else %}<div class="empty">{{ _('settings.no_channel') }}</div>{% endfor %}
+  </div>
+  {% if editable %}<div class="actions">{% for k in ('email', 'telegram', 'teams') %}<a class="btn" href="/settings/channel/new?type={{ k }}">{{ _('settings.add_' + k) }}</a>{% endfor %}</div>{% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>{{ _('general.title') }}</h2>{% if editable %}<a class="btn" href="/general">{{ _('form.edit') }}</a>{% endif %}</div>
+  <dl class="card pad grid">
+    <dt>{{ _('settings.language') }}</dt><dd>{{ 'Italiano' if cfg.language == 'it' else 'English' }} · {{ cfg.timezone.key }}</dd>
+    <dt>{{ _('settings.check') }}</dt><dd>{{ _('settings.poll', n=cfg.poll_interval_minutes) }}</dd>
+    <dt>{{ _('settings.file') }}</dt><dd><code>{{ config_path }}</code></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2>{{ _('stats.title') }}</h2>
+  <form method="post" action="/settings/statistics" class="card pad stack">
+    {{ check('install', _('stats.install'), stats.install_stats) }}
+    {{ check('usage', _('stats.usage'), stats.usage_stats) }}
+    <p class="sub">{{ _('stats.never') }}</p>
+    <div class="actions"><button class="btn" type="submit">{{ _('form.save') }}</button></div>
+  </form>
+</section>
+
+<section class="section">
+  <h2>{{ _('settings.program') }}</h2>
+  <div class="card pad stack">
+    <span>Vigila Backup <strong>{{ version }}</strong> BETA · by wolmuti{% if update %} · <a href="{{ update.page }}" target="_blank" rel="noopener">{{ _('update.available', version=update.version) }}</a>{% endif %}</span>
+    <div class="actions">
+      <form method="post" action="/settings/update" class="inline"><button class="btn" type="submit">{{ _('update.check') }}</button></form>
+      <a class="btn" href="/license">{{ _('license.title') }}</a>
+      {% if can_quit %}<form method="post" action="/quit" class="inline"><button class="btn" type="submit">{{ _('settings.quit') }}</button></form>{% endif %}
+    </div>
+    {% if can_quit %}<p class="sub">{{ _('settings.quit_help') }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

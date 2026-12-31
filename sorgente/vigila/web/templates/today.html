@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ _('today.title') }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <h1>{{ _('today.title') }}</h1>
+    <p class="sub">{{ _('today.subtitle', last=last_check, mailboxes=mailbox_count) }}</p>
+  </div>
+  <dl class="kpis">
+    <div><dt>{{ _('status.failed') }}</dt><dd class="c-failed">{{ counts.failed }}</dd></div>
+    <div><dt>{{ _('status.missing') }}</dt><dd class="c-missing">{{ counts.missing }}</dd></div>
+    <div><dt>{{ _('status.warning') }}</dt><dd class="c-warning">{{ counts.warning }}</dd></div>
+    <div><dt>{{ _('status.ok') }}</dt><dd class="c-ok">{{ counts.ok }}</dd></div>
+  </dl>
+</div>
+
+{% if editable and (not mailbox_count or not (problems or fine)) %}
+<section class="card pad stack">
+  <h2>{{ _('start.title') }}</h2>
+  <p class="sub">{{ _('start.help') }}</p>
+  <div class="actions">
+    <a class="btn{{ ' primary' if not mailbox_count }}" href="/settings/mailbox/new">{{ _('settings.add_mailbox') }}</a>
+    <a class="btn{{ ' primary' if mailbox_count }}" href="/edit-job">{{ _('jobform.add') }}</a>
+    <a class="btn" href="/settings">{{ _('start.channels') }}</a>
+    <form method="post" action="/demo" class="inline"><button class="btn link" type="submit" name="on" value="1">{{ _('demo.start') }}</button></form>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head">
+    <h2>{{ _('today.attention') }} <span class="count">· {{ problems|length }}</span></h2>
+    <form method="post" action="/check" class="inline"><button class="btn" type="submit">{{ _('today.check_now') }}</button></form>
+  </div>
+  <div class="card">
+    {% for v in problems %}
+    <a class="row" href="/jobs/{{ v.job.key }}">
+      <span class="badge b-{{ v.status.value }}">{{ _('status.' + v.status.value) }}</span>
+      <span class="main">
+        <span class="title">{{ v.job.client }} · {{ v.job.name }}</span>
+        <span class="meta">{{ v.detail }}</span>
+      </span>
+      {% if v.acked %}<span class="tag">{{ _('today.acked') }}</span>{% endif %}
+      {% if v.muted %}<span class="tag">{{ v.muted }}</span>{% endif %}
+      <span class="when">{{ v.when }}</span>
+    </a>
+    {% else %}
+    <div class="empty">{{ _('today.nothing') if fine else _('today.no_jobs') }}</div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if fine %}<section class="section">
+  <details>
+    <summary class="section-head" style="cursor: pointer; list-style: none">
+      <h2>{{ _('today.all_ok') }} <span class="count">· {{ fine|length }}</span></h2>
+      <span class="btn link">{{ _('today.show') }}</span>
+    </summary>
+    <div class="card" style="margin-top: 10px">
+      {% for v in fine %}
+      <a class="row" href="/jobs/{{ v.job.key }}">
+        <span class="badge b-{{ v.status.value }}">{{ _('status.' + v.status.value) }}</span>
+        <span class="main"><span class="title">{{ v.job.client }} · {{ v.job.name }}</span></span>
+        <span class="when">{{ v.when }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </details>
+</section>{% endif %}
+{% endblock %}

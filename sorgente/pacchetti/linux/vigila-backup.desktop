@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Vigila Backup
+Comment=Monitor backup clienti, by wolmuti
+Comment[en]=Customer backup monitor, by wolmuti
+Exec=xdg-open http://localhost:8420/
+Icon=vigila-backup
+Terminal=false
+Categories=System;Monitor;

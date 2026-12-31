@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_form.html" import field, area, check %}
+{% block title %}{{ _('mailbox.title') }}{% endblock %}
+{% block content %}
+<div class="head"><div><a href="/settings" class="back">← {{ _('settings.title') }}</a><h1>{{ _('mailbox.title') }}</h1><p class="sub">{{ _('mailbox.help') }}</p></div></div>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+<form method="post" class="card pad form">
+  <input type="hidden" name="original" value="{{ original }}">
+  {{ field('host', _('mailbox.host'), v.host, required=True, placeholder='imap.example.com') }}
+  {{ field('port', _('mailbox.port'), v.port, 'number', _('mailbox.port_hint')) }}
+  {{ field('username', _('mailbox.username'), v.username, required=True, placeholder='backup@example.com') }}
+  {{ field('password', _('mailbox.password'), type='password', required=index == 'new', hint=_('form.keep') if index != 'new' else _('mailbox.password_hint')) }}
+  {{ field('name', _('mailbox.name'), v.name, hint=_('mailbox.name_hint')) }}
+  {{ area('folders', _('mailbox.folders'), v.folders or 'INBOX', _('form.per_line')) }}
+  <div class="wide stack">
+    {{ check('ssl', _('mailbox.ssl'), v.ssl) }}
+    {% include "_save.html" %}
+  </div>
+</form>
+{% endblock %}
