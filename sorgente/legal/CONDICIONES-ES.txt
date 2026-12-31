@@ -1,6 +1,6 @@
 WOLMUTI VIGILA BACKUP (BETA)
 LICENCIA DE USO, CONDICIONES DE LA VERSIÓN BETA Y EXCLUSIÓN DE RESPONSABILIDAD
-Versión de las condiciones: 2 - diciembre de 2026
+Versión de las condiciones: 3 - diciembre de 2026
 © 2026 Fly System di Toto Alex – wolmuti
 
 Al instalar, iniciar o usar Wolmuti Vigila Backup (el «Software») aceptas estas condiciones. Si no las aceptas, no instales ni uses el Software.
@@ -30,7 +30,7 @@ Eres responsable de la configuración (buzones, reglas, horarios, canales de los
 En esta fase beta el programa y su instalador todavía NO están firmados digitalmente con un certificado reconocido por Microsoft y Apple. Por eso Windows (SmartScreen) y macOS (Gatekeeper) pueden mostrar un aviso como «editor desconocido» o «desarrollador no identificado»: es normal en los programas no firmados. La firma llegará con la versión oficial. Descarga el Software solo desde wolmuti.com: wolmuti no responde de copias obtenidas de otras fuentes o modificadas por terceros.
 
 9. DATOS, ESTADÍSTICAS Y MENSAJES
-a) Los correos leídos, el historial, la configuración y las contraseñas se quedan en tu ordenador: wolmuti no los recibe y no puede leerlos. Las contraseñas se guardan cifradas, con una clave conservada en el mismo ordenador; los correos y el historial se guardan en un archivo no cifrado.
+a) Los correos leídos, el historial, la configuración y las contraseñas se quedan en tu ordenador: wolmuti no los recibe y no puede leerlos. Las contraseñas se guardan cifradas, con una clave conservada en el mismo ordenador. Si conectas un buzón de Microsoft 365, accedes en el sitio de Microsoft: el Software no ve la contraseña y guarda, cifrado de la misma forma, un permiso de solo lectura del correo, que puedes revocar desde tu cuenta de Microsoft; la conexión se hace directamente entre tu ordenador y Microsoft, con las condiciones de Microsoft. Los correos y el historial se guardan en un archivo no cifrado.
 b) En cada instalación o actualización, después de aceptar estas condiciones, el Software envía a wolmuti un mensaje anónimo usado solo para estadísticas internas: nombre y versión del programa, versión anterior, sistema operativo, arquitectura del procesador, idioma y el país indicado en la configuración regional del ordenador. La dirección IP no se registra y el mensaje no contiene códigos de identificación. Puedes desactivarlo en Ajustes > Estadísticas.
 c) Las estadísticas de uso diarias (con un código aleatorio de la instalación) se envían solo si las activas tú; puedes desactivarlas cuando quieras: el código se borra también del servidor.
 d) El Software comprueba en el sitio wolmuti.com si hay una versión nueva, sin enviar datos personales. No se actualiza solo.

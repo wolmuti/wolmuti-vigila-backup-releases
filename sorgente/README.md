@@ -3,7 +3,7 @@
 Legge le caselle dove arrivano le mail dei backup dei clienti e avvisa se un backup è fallito, se ha bisogno di attenzione o se la mail non è arrivata. Python 3.12+, FastAPI, SQLite; si usa dal browser su http://localhost:8420, in italiano, inglese, francese, portoghese e spagnolo. L'uso è spiegato nel manuale: `vigila/web/texts/manual-*.md`, che è anche dentro il programma e in PDF.
 
 ## Struttura
-- `vigila/` programma: `mail/` lettura IMAP, `parsers/` riconoscimento delle mail, `engine.py` controlli e avvisi, `notify/` canali, `web/` pagine. `i18n/` testi, `web/texts/` manuale e novità.
+- `vigila/` programma: `mail/` lettura IMAP e Microsoft 365, `parsers/` riconoscimento delle mail, `engine.py` controlli e avvisi, `notify/` canali, `web/` pagine. `i18n/` testi, `web/texts/` manuale e novità.
 - `legal/` condizioni in cinque lingue; se cambiano: aumentare `TERMS_VERSION` in `vigila/wolmuti.py` e rifare il file unico con `python legal/unisci.py`.
 - `pacchetti/` compilazione, installer e prove sui sistemi veri.
 - `sito/` pagina, demo e voce per wolmuti.com.

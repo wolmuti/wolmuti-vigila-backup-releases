@@ -20,10 +20,18 @@ Vous voulez le voir avant de le configurer ? Cliquez sur **[[demo.start]]** : le
 ## 2. Connecter la boîte e-mail
 Dans **[[nav.settings]]**, cliquez sur **[[settings.add_mailbox]]** et saisissez serveur, utilisateur et mot de passe. À l'enregistrement, le programme essaie tout de suite de se connecter et vous dit si cela fonctionne. Vous pouvez connecter autant de boîtes que vous voulez.
 - **Gmail et Google Workspace** : serveur `imap.gmail.com`, avec un mot de passe d'application.
-- **Microsoft 365** : pas encore pris en charge, car Microsoft n'accepte plus la connexion avec le seul mot de passe. Pour l'instant, transférez les e-mails de sauvegarde vers une boîte d'un autre fournisseur.
+- **Microsoft 365** : appuyez sur **[[settings.add_microsoft]]** et suivez la partie ci-dessous. Le mot de passe se saisit seulement sur le site de Microsoft.
 - **Autres fournisseurs** : utilisez le serveur IMAP qu'ils vous indiquent.
 Le programme lit seulement : il ne supprime pas, ne déplace pas et ne marque pas les e-mails comme lus. La première fois, il lit les 7 derniers jours.
 Si une boîte reste illisible pendant une demi-heure, vous recevez une alerte : sans e-mails, personne ne peut savoir comment vont les sauvegardes.
+### Microsoft 365
+Écrivez un nom et, si les e-mails arrivent dans une boîte partagée, son adresse. Après **[[form.save]]**, appuyez sur **[[microsoft.go]]** et connectez-vous avec le compte qui peut lire la boîte. Le programme demande seulement l'autorisation de lire les e-mails (`Mail.Read`, ou `Mail.Read.Shared` pour les boîtes partagées) : il ne peut rien supprimer, déplacer ni envoyer.
+En général, Microsoft 365 demande le consentement d'un administrateur, une seule fois par organisation. L'accès se renouvelle tout seul ; si le programme reste éteint pendant 90 jours, si vous changez le mot de passe ou si quelqu'un le retire, vous recevez une alerte et vous vous reconnectez.
+Si le programme demande l'**[[microsoft.client_id]]**, un administrateur enregistre l'application dans Microsoft Entra (`entra.microsoft.com`) :
+- Dans Inscriptions d'applications, créez une nouvelle inscription, pour une seule organisation ou pour plusieurs.
+- Comme plateforme, choisissez « Applications mobiles et de bureau », et non Web, avec l'adresse de retour `http://localhost/microsoft/return`.
+- Dans Autorisations d'API, ajoutez les autorisations déléguées de Microsoft Graph `Mail.Read`, `offline_access`, `openid` et `profile`, plus `Mail.Read.Shared` pour les boîtes partagées. Accordez ensuite le consentement administrateur.
+- Copiez l'ID d'application dans le programme. Si vous l'avez enregistrée pour une seule organisation, écrivez aussi son domaine. Aucun secret client n'est nécessaire.
 ![Connecter une boîte e-mail](casella)
 ## 3. Choisir les sauvegardes à surveiller
 Chaque sauvegarde à surveiller est une **tâche**. Le plus rapide est de partir d'un e-mail déjà reçu : dans **[[unmatched.title]]**, cliquez sur **[[unmatched.create]]** ; expéditeur, objet et programme sont déjà remplis. Vérifiez que l'objet ne contient pas de parties qui changent chaque jour, comme des dates ou des numéros.
@@ -62,6 +70,7 @@ Sur Mac, si vous aviez la 0.2.0, mettez l'ancienne app `Vigila Backup` à la Cor
 - **Linux** : `sudo apt remove vigila-backup` conserve les données, `sudo apt purge vigila-backup` les supprime. Sous Fedora et similaires, `sudo dnf remove vigila-backup` les conserve : pour les supprimer, supprimez le dossier indiqué ci-dessus.
 ## 8. Ce qui n'a pas encore été testé
 - Les vrais e-mails de chaque programme de sauvegarde : la reconnaissance a été testée sur des exemples. Vérifiez les premiers résultats à la main.
+- Les boîtes Microsoft 365 de vraies organisations : la lecture a été testée avec un serveur de test qui répond comme celui de Microsoft.
 - L'installation sur des ordinateurs autres que ceux des tests automatiques.
 - Une utilisation prolongée avec beaucoup de boîtes et de clients.
 ## 9. Assistance

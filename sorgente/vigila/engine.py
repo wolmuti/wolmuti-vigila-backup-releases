@@ -5,13 +5,14 @@ import logging
 import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Callable, Iterable
 
 from . import errors, wolmuti
-from .config import Config, Job
+from .config import MICROSOFT, Config, Job, Mailbox
 from .db import Database, from_iso, iso, now_utc
 from .i18n import fmt_when, t
-from .mail.imap_reader import fetch_new
+from .mail import imap_reader, microsoft
 from .matching import match_job
 from .models import MailMessage, ParseResult, Status
 from .notify import Alert, dispatch, wants
@@ -40,11 +41,12 @@ class JobView:
 
 class Engine:
     def __init__(self, config: Config, db: Database,
-                 fetcher: Callable = fetch_new, notifier: Callable | None = None,
+                 fetcher: Callable | None = None, notifier: Callable | None = None,
                  clock: Callable[[], datetime] = now_utc):
         self.config = config
         self.db = db
-        self.fetcher = fetcher
+        self.accounts = microsoft.Accounts(db, self._folder)
+        self.fetcher = fetcher or self._fetch
         self.notifier = notifier or (lambda channels, alert: dispatch(channels, alert, self.lang))
         self.clock = clock
         self._lock = threading.Lock()
@@ -55,6 +57,15 @@ class Engine:
     @property
     def lang(self) -> str:
         return self.config.language
+
+    def _folder(self) -> Path:
+        """Where the key that encrypts passwords and accesses is."""
+        return self.config.source.parent if self.config.source else Path(".")
+
+    def _fetch(self, mb: Mailbox, state: dict):
+        if mb.kind == MICROSOFT:
+            return microsoft.fetch_new(mb, state, self.accounts, self.db.has_message)
+        return imap_reader.fetch_new(mb, state)
 
     def _link(self, job_key: str | None = None) -> str | None:
         base = self.config.web.public_url
@@ -105,7 +116,7 @@ class Engine:
                     prev = last.get(folder, (uidvalidity, 0))
                     last[folder] = (uidvalidity, max(prev[1], uid))
             except Exception as exc:  # noqa: BLE001
-                log.error("mailbox %s: %s", mb.name, exc)
+                log.error("mailbox %s: %s (%s)", mb.name, exc, errors.kind_of(exc))
                 failed[mb.name] = errors.pack(exc)
             for folder, (uv, uid) in last.items():
                 self.db.save_mail_state(mb.name, folder, uv, uid)

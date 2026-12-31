@@ -20,10 +20,18 @@ Se usa desde el navegador, en la dirección `http://localhost:8420`: también pu
 ## 2. Conectar el buzón
 En **[[nav.settings]]** pulsa **[[settings.add_mailbox]]** y escribe servidor, usuario y contraseña. Al guardar, el programa prueba enseguida el acceso y te dice si funciona. Puedes conectar todos los buzones que quieras.
 - **Gmail y Google Workspace**: servidor `imap.gmail.com`, con una contraseña de aplicación.
-- **Microsoft 365**: todavía no es compatible, porque Microsoft ya no acepta el acceso solo con la contraseña. Por ahora reenvía los correos de las copias a un buzón de otro proveedor.
+- **Microsoft 365**: pulsa **[[settings.add_microsoft]]** y sigue la parte de abajo. La contraseña se escribe solo en el sitio de Microsoft.
 - **Otros proveedores**: usa el servidor IMAP que te indiquen.
 El programa solo lee: no borra, no mueve y no marca los correos como leídos. La primera vez lee los últimos 7 días.
 Si durante media hora no se puede leer un buzón, recibes un aviso: sin correos nadie puede saber cómo van las copias.
+### Microsoft 365
+Escribe un nombre y, si los correos llegan a un buzón compartido, su dirección. Después de **[[form.save]]** pulsa **[[microsoft.go]]** y accede con la cuenta que puede leer el buzón. El programa solo pide permiso para leer el correo (`Mail.Read`, o `Mail.Read.Shared` para los buzones compartidos): no puede eliminar, mover ni enviar nada.
+Normalmente Microsoft 365 pide el consentimiento de un administrador, una sola vez por organización. El acceso se renueva solo; si el programa está apagado 90 días, si cambias la contraseña o si alguien lo retira, recibes un aviso y lo repites.
+Si el programa pide el **[[microsoft.client_id]]**, un administrador registra la aplicación en Microsoft Entra (`entra.microsoft.com`):
+- En Registros de aplicaciones crea un registro nuevo, para una sola organización o para varias.
+- Como plataforma elige «Aplicaciones móviles y de escritorio», no Web, con la dirección de retorno `http://localhost/microsoft/return`.
+- En Permisos de API añade los permisos delegados de Microsoft Graph `Mail.Read`, `offline_access`, `openid` y `profile`, más `Mail.Read.Shared` para los buzones compartidos. Después concede el consentimiento de administrador.
+- Copia en el programa el ID de aplicación. Si la registraste para una sola organización, escribe también su dominio. No hace falta ningún secreto de cliente.
 ![Conectar un buzón](casella)
 ## 3. Elegir las copias que vigilar
 Cada copia que vigilar es una **tarea**. Lo más rápido es partir de un correo ya recibido: en **[[unmatched.title]]** pulsa **[[unmatched.create]]** y encontrarás ya rellenos remitente, asunto y programa. Comprueba que el asunto no contenga partes que cambian cada día, como fechas o números.
@@ -62,6 +70,7 @@ En Mac, si tenías la 0.2.0, mueve la antigua app `Vigila Backup` a la Papelera 
 - **Linux**: `sudo apt remove vigila-backup` conserva los datos, `sudo apt purge vigila-backup` los elimina. En Fedora y similares, `sudo dnf remove vigila-backup` los conserva: para eliminarlos, borra la carpeta indicada arriba.
 ## 8. Lo que todavía no se ha probado
 - Los correos reales de cada programa de copias: el reconocimiento se ha probado con ejemplos. Comprueba los primeros resultados a mano.
+- Los buzones de Microsoft 365 de organizaciones reales: la lectura se ha probado con un servidor de prueba que responde como el de Microsoft.
 - La instalación en ordenadores distintos de los usados en las pruebas automáticas.
 - Un uso prolongado con muchos buzones y muchos clientes.
 ## 9. Asistencia

@@ -17,6 +17,6 @@ Legge le mail dei backup e avvisa se falliscono o non arrivano. Python, FastAPI,
 `vigila/__init__.py`, novità in `vigila/web/texts/news-*.md`, manuali PDF, `docs/CONTROLLI.md`; superato il workflow «Pacchetti», il workflow «Versione» (con il numero di quell'esecuzione) mette i file in `v<versione>/`; poi `python sito/prepara.py ../v<versione>` e `node sito/schermate.cjs ../v<versione>/demo` preparano demo, pagine e voce per il sito (`sito/pronti/`).
 
 ## Limiti noti
-- Microsoft 365 richiede OAuth2, non ancora supportato.
+- Microsoft 365 (`mail/microsoft.py`, Microsoft Graph con il solo permesso `Mail.Read`) è provato con un server di prova, non con un'organizzazione vera. `CLIENT_ID` è vuoto finché Alex non registra l'applicazione: fino ad allora ogni casella chiede il suo.
 - Il riconoscimento è provato su esempi, non su mail vere dei programmi di backup.
 - Programma non firmato per Windows e macOS.

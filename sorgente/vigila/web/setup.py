@@ -3,15 +3,18 @@ from __future__ import annotations
 
 import copy
 import re
+import secrets
+from urllib.parse import parse_qsl, urlsplit
 from zoneinfo import available_timezones
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import errors
-from ..config import DAY_NAMES, ConfigError, _as_list, _parse_days, slugify
+from ..config import DAY_NAMES, LOOPBACK, MICROSOFT, ConfigError, Mailbox, _as_list, _parse_days, slugify
 from ..engine import Engine
 from ..i18n import LANGUAGES, t
+from ..mail import microsoft
 from ..mail.imap_reader import ImapError, test_connection
 from ..store import ConfigStore, delete_job, find_job, put_job, section
 from .forms import FormError, form_data, lines, number, put, text
@@ -45,6 +48,27 @@ def read_mailbox(form, old: dict) -> dict:
     new.pop("folder", None)
     same = all(new[k] == old.get(k) for k in ("host", "username")) and new["ssl"] == old.get("ssl", True)
     keep_secret(form, old, new, "password", same)
+    return new
+
+
+def read_microsoft(form, old: dict) -> dict:
+    new = copy.deepcopy(old)
+    new["type"] = MICROSOFT
+    new["name"] = text(form, "name", required=True)
+    for key in ("shared", "client_id", "tenant"):
+        put(new, key, text(form, key))
+    if "client_id" not in new and not microsoft.CLIENT_ID:
+        raise FormError("form.required")
+    if not re.fullmatch(r"([0-9a-fA-F-]{36})?", new.get("client_id", "")):
+        raise FormError("microsoft.client_id_wrong")
+    if not re.fullmatch(r"[A-Za-z0-9.-]*", new.get("tenant", "")):
+        raise FormError("microsoft.tenant_wrong")
+    new["folders"] = lines(form, "folders") or ["INBOX"]
+    new.pop("folder", None)
+    new.setdefault("key", slugify(str(old.get("name") or "")))
+    if not old or any(new.get(k) != old.get(k) for k in ("shared", "client_id", "tenant")):
+        new["key"] = secrets.token_hex(8)  # another application or mailbox: a new access is needed
+        new.pop("username", None)
     return new
 
 
@@ -163,8 +187,23 @@ def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, l
         return section(raw, "mailboxes") if what == "mailbox" else section(raw, "notifications", "channels")
 
     def item_page(request: Request, what: str, index: str, values: dict, kind: str = "", error=None):
-        return render(request, f"{what}.html", "settings", 400 if error else 200, index=index, v=values, kind=kind,
-                      events=EVENTS, error=error, original=text(values, "original"))
+        page = "microsoft" if what == "mailbox" and kind == MICROSOFT else what
+        return render(request, f"{page}.html", "settings", 400 if error else 200, index=index, v=values, kind=kind,
+                      events=EVENTS, error=error, original=text(values, "original"),
+                      own_app=not microsoft.CLIENT_ID)
+
+    def mailbox_done(request: Request, mb: Mailbox) -> RedirectResponse:
+        try:
+            if mb.kind == MICROSOFT:
+                microsoft.test_connection(mb, engine.accounts)
+            else:
+                test_connection(mb)
+        except (ImapError, OSError, ValueError) as exc:
+            return done(request, "mailbox.saved_failed", ok=False, name=mb.name,
+                        error=errors.explain(lang_of(request), exc))
+        still = engine.db.get_meta("mailbox_errors", {}) or {}
+        engine.db.set_meta("mailbox_errors", {k: v for k, v in still.items() if k != mb.name})
+        return done(request, "mailbox.saved_ok", name=mb.name)
 
     @app.get("/settings/{what}/{index}", response_class=HTMLResponse)
     def edit_item(request: Request, what: str, index: str, type: str = "email"):  # noqa: A002
@@ -172,13 +211,14 @@ def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, l
             raise HTTPException(404)
         old = item(items_of(store.raw(), what), index)
         kind = old.get("type", type)
-        if kind not in SECRET_OF:
+        if kind not in SECRET_OF and not (what == "mailbox" and kind in ("imap", MICROSOFT)):
             raise HTTPException(404)
         v = {k: x for k, x in old.items() if k not in SECRET_OF.values()}
         v["original"] = old.get("name") or old.get("username") or old.get("type") or ""
         if what == "mailbox":
             v.update(ssl=old.get("ssl", True), port=old.get("port", 993 if old.get("ssl", True) else 143),
-                     folders="\n".join(_as_list(old.get("folders") or old.get("folder") or "INBOX")))
+                     folders="\n".join(_as_list(old.get("folders") or old.get("folder") or "INBOX")),
+                     key=engine.config.mailboxes[int(index)].key if old else "")
         else:
             v["to"] = ", ".join(_as_list(old.get("to")))
             v.update({f"event_{e}": e in (_as_list(old.get("events")) or EVENTS) for e in EVENTS})
@@ -194,33 +234,81 @@ def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, l
 
         def change(raw: dict) -> None:
             items = items_of(raw, what)
+            nonlocal kind
             old = item(items, index)
+            if old:
+                kind = old.get("type", kind if what == "channel" else "imap")
             check_unchanged(form, old, index)
             if form.get("delete") and index != "new":
                 items.remove(old)
                 return
-            new = read_mailbox(form, old) if what == "mailbox" else read_channel(form, old, old.get("type", kind))
+            if what == "channel":
+                new = read_channel(form, old, kind)
+            else:
+                new = read_microsoft(form, old) if kind == MICROSOFT else read_mailbox(form, old)
             if index == "new":
                 items.append(new)
             else:
                 items[int(index)] = new
 
+        before = {m.key for m in engine.config.mailboxes if m.kind == MICROSOFT}
         try:
             cfg = store.update(change)
         except (FormError, ConfigError) as exc:
             return item_page(request, what, index, dict(form), kind, error_text(request, exc))
+        for key in before - {m.key for m in cfg.mailboxes}:
+            engine.accounts.forget(key)
         engine.reload(cfg)
         if form.get("delete"):
             return done(request, "form.deleted")
         if what == "mailbox":
             mb = cfg.mailboxes[-1 if index == "new" else int(index)]
-            try:
-                test_connection(mb)
-            except (ImapError, OSError, ValueError) as exc:
-                return done(request, "mailbox.saved_failed", ok=False, name=mb.name,
-                            error=errors.explain(lang_of(request), exc))
-            return done(request, "mailbox.saved_ok", name=mb.name)
+            if mb.kind == MICROSOFT and not engine.accounts.signed_in(mb):
+                return RedirectResponse(f"/microsoft?mailbox={mb.key}", status_code=303)
+            return mailbox_done(request, mb)
         return done(request, "form.saved")
+
+    # -- Microsoft 365 ------------------------------------------------------------
+    def microsoft_page(request: Request, key: str, error=None) -> HTMLResponse:
+        mb = next((m for m in engine.config.mailboxes if m.kind == MICROSOFT and m.key == key), None)
+        if not mb:
+            raise HTTPException(404)
+        # Microsoft accepts http only towards localhost, on any port
+        local = request.url.hostname in LOOPBACK
+        port = (request.url.port or 80) if local else engine.config.web.port
+        address = engine.accounts.start(mb, f"http://localhost:{port}{microsoft.RETURN_PATH}")
+        return render(request, "microsoft_signin.html", "settings", 400 if error else 200, mb=mb, address=address,
+                      local=local, error=error, mailbox_errors={})  # signing in is what solves them
+
+    def microsoft_answer(request: Request, answer: dict) -> RedirectResponse:
+        try:
+            mb, who = engine.accounts.finish(engine.config.mailboxes, answer)
+        except (ImapError, OSError, ValueError) as exc:
+            return done(request, "microsoft.failed", ok=False, error=errors.explain(lang_of(request), exc))
+
+        def remember(raw: dict) -> None:
+            for m, saved in zip(section(raw, "mailboxes"), engine.config.mailboxes, strict=False):
+                if saved.key == mb.key and saved.kind == MICROSOFT and who:
+                    m["username"] = who
+
+        engine.reload(store.update(remember))
+        return mailbox_done(request, mb)
+
+    @app.get("/microsoft", response_class=HTMLResponse)
+    def microsoft_signin(request: Request, mailbox: str):
+        return microsoft_page(request, mailbox)
+
+    @app.get(microsoft.RETURN_PATH)
+    def microsoft_return(request: Request):
+        return microsoft_answer(request, dict(request.query_params))
+
+    @app.post("/microsoft")
+    def microsoft_pasted(request: Request, mailbox: str, form=Depends(form_data)):
+        """The dashboard was opened from another computer: the person pastes the address reached at the end."""
+        answer = dict(parse_qsl(urlsplit(text(form, "address")).query))
+        if not answer.get("state"):
+            return microsoft_page(request, mailbox, t(lang_of(request), "microsoft.paste_wrong"))
+        return microsoft_answer(request, answer)
 
     # -- general ----------------------------------------------------------------
     @app.get("/general", response_class=HTMLResponse)

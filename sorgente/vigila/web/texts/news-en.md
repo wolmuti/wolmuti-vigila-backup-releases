@@ -1,3 +1,8 @@
+## 0.4.0-beta.1 · in preparation
+### Added
+- It reads **Microsoft 365** mailboxes, shared ones too. You sign in on Microsoft's site and the program only receives permission to read mail.
+### Changed
+- The terms now cover Microsoft 365 access too: at the first start they must be read and accepted again. Until then monitoring stays stopped.
 ## 0.3.0-beta.1 · 2026-12-31
 ### Added
 - Five languages: Italian, English, French, Portuguese and Spanish, also for alerts, user guide and terms.

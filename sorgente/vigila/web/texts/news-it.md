@@ -1,3 +1,8 @@
+## 0.4.0-beta.1 · in preparazione
+### Aggiunto
+- Legge le caselle **Microsoft 365**, anche condivise. Si accede sul sito di Microsoft e il programma riceve solo il permesso di leggere la posta.
+### Modificato
+- Le condizioni parlano anche dell'accesso a Microsoft 365: al primo avvio vanno lette e accettate di nuovo. Fino ad allora il controllo resta fermo.
 ## 0.3.0-beta.1 · 31/12/2026
 ### Aggiunto
 - Cinque lingue: italiano, inglese, francese, portoghese e spagnolo, anche per avvisi, manuale e condizioni.

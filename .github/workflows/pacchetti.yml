@@ -294,7 +294,7 @@ jobs:
           attendi
           sudo sh -c 'echo "# segno" >> /var/lib/vigila-backup/config.yaml'
           sudo apt-get install -y --reinstall ./*.deb
-          sleep 3; attendi | grep 0.3.0
+          sleep 3; attendi | grep 0.4.0
           systemctl is-active vigila-backup; systemctl is-enabled vigila-backup
           test "$(systemctl show -p User --value vigila-backup)" = vigila-backup
           curl -sSL http://localhost:8420/ | grep "Wolmuti Vigila Backup BETA</title>"
@@ -333,7 +333,7 @@ jobs:
           if [ "${{ matrix.cpu.nome }}" = x64 ]; then dnf install -y ./vecchia/vecchia.rpm; vigila-backup --version; fi
           dnf install -y ./*.rpm
           id vigila-backup
-          vigila-backup --version | grep 0.3.0
+          vigila-backup --version | grep 0.4.0
           (vigila-backup --config /tmp/v/config.yaml run & echo $! > /tmp/pid)
           curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health
           kill "$(cat /tmp/pid)"

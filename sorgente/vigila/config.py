@@ -22,6 +22,7 @@ DAY_ALIASES = {
 }
 
 
+MICROSOFT = "microsoft365"
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 
@@ -75,6 +76,12 @@ class Mailbox:
     ssl: bool = True
     folders: list[str] = field(default_factory=lambda: ["INBOX"])
     initial_days: int = 7
+    kind: str = "imap"          # imap | microsoft365
+    # only for microsoft365: the access itself is not here, see mail/microsoft.py
+    key: str = ""               # the access belongs to this mailbox, also if its name changes
+    tenant: str = "organizations"
+    client_id: str = ""
+    shared: str = ""            # address of a shared mailbox, read by who signed in
 
 
 @dataclass
@@ -226,6 +233,22 @@ def _parse_job(client: str, raw: dict, where: str) -> Job:
     )
 
 
+def _parse_microsoft(mb: dict, where: str) -> Mailbox:
+    from .mail.microsoft import CLIENT_ID
+    name = str(mb.get("name") or mb.get("shared") or mb.get("username") or "")
+    client_id, tenant = str(mb.get("client_id") or CLIENT_ID), str(mb.get("tenant") or "organizations")
+    if not name:
+        raise ConfigError(f"{where}: missing 'name'")
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", client_id):
+        raise ConfigError(f"{where}: missing or wrong 'client_id'")
+    if not re.fullmatch(r"[A-Za-z0-9.-]+", tenant):
+        raise ConfigError(f"{where}: wrong 'tenant'")
+    return Mailbox(
+        name=name, host="", username=str(mb.get("username") or ""), password="", kind=MICROSOFT,  # nosec B106
+        key=str(mb.get("key") or slugify(name)), tenant=tenant, client_id=client_id, shared=str(mb.get("shared") or ""),
+        folders=_as_list(mb.get("folders") or mb.get("folder") or "INBOX"), initial_days=int(mb.get("initial_days", 7)))
+
+
 def load_config(path: str | Path) -> Config:
     path = Path(path)
     if not path.exists():
@@ -250,6 +273,11 @@ def parse_config(raw: dict, base_dir: Path = Path("."), source: Path | None = No
     mailboxes = []
     for i, mb in enumerate(raw.get("mailboxes") or []):
         where = f"mailboxes[{i}]"
+        if mb.get("type", "imap") not in ("imap", MICROSOFT):
+            raise ConfigError(f"{where}: type must be imap or {MICROSOFT}")
+        if mb.get("type") == MICROSOFT:
+            mailboxes.append(_parse_microsoft(mb, where))
+            continue
         for k in ("host", "username"):
             if not mb.get(k):
                 raise ConfigError(f"{where}: missing '{k}'")

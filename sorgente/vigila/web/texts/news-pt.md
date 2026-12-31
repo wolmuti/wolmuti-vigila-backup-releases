@@ -1,3 +1,8 @@
+## 0.4.0-beta.1 · em preparação
+### Adicionado
+- Lê as caixas **Microsoft 365**, também partilhadas. O acesso faz-se no site da Microsoft e o programa recebe só a permissão de ler o correio.
+### Alterado
+- As condições falam também do acesso ao Microsoft 365: no primeiro arranque têm de ser lidas e aceites de novo. Até lá, a vigilância fica parada.
 ## 0.3.0-beta.1 · 31/12/2026
 ### Adicionado
 - Cinco línguas: italiano, inglês, francês, português e espanhol, também para avisos, manual e condições.
