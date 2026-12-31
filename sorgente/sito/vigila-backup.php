@@ -4,6 +4,7 @@
  *   - https://wolmuti.com/demo/wolmuti-vigila-backup/: la demo, cioè le pagine del programma con clienti inventati;
  *   - nelle pagine in francese, portoghese e spagnolo mette i testi di quelle lingue scritti nella voce.
  *   - nella pagina del programma mette il riquadro che riconosce il computer, come nelle altre pagine;
+ *   - il pulsante della demo la apre in una finestra dentro la pagina stessa;
  *   - nella pagina Tools di ogni lingua mette la scheda del programma, prima di Wolmuti Clone.
  * Versione, file e repository si leggono dalla voce «vigila-backup» di Software wolmuti.
  */
@@ -153,3 +154,47 @@ JS;
 	});
 	return substr_replace($html, '<div class="wm-auto" hidden data-t="' . esc_attr(wp_json_encode($t[$l] ?? $t['en'], JSON_UNESCAPED_UNICODE)) . '"></div>', $i, 0);
 }, 1003);
+
+/* La demo si apre in una finestra dentro la pagina del programma, come nelle altre pagine del sito. */
+add_action('wp_footer', function () {
+	if (!is_singular()) {
+		return;
+	}
+	?>
+<script>
+(function () {
+	var b = document.querySelector('.up-demo button[data-demo]');
+	if (!b) return;
+	if (!window.HTMLDialogElement) { b.parentNode.hidden = true; return; }
+	b.addEventListener('click', function () {
+		var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('strong'), x = document.createElement('button'), f = document.createElement('iframe'), prima = document.documentElement.style.overflow;
+		d.className = 'vb-demo';
+		d.setAttribute('aria-label', b.dataset.titolo);
+		t.textContent = f.title = b.dataset.titolo;
+		x.type = 'button';
+		x.textContent = '×';
+		x.setAttribute('aria-label', b.dataset.chiudi);
+		x.addEventListener('click', function () { d.close(); });
+		f.src = b.dataset.demo;
+		f.addEventListener('load', function () {
+			var w = f.contentDocument;
+			if (!w) return;
+			w.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.close(); });
+			w.addEventListener('click', function (e) {
+				var a = e.target.closest('a[href^="http"]');
+				if (!a) return;
+				e.preventDefault();
+				if (a.href.split('#')[0] === location.href.split('#')[0].split('?')[0]) d.close(); else window.open(a.href, '_blank', 'noopener');
+			});
+		});
+		d.addEventListener('close', function () { document.documentElement.style.overflow = prima; d.remove(); b.focus(); });
+		h.append(t, x);
+		d.append(h, f);
+		document.body.append(d);
+		document.documentElement.style.overflow = 'hidden';
+		d.showModal();
+	});
+})();
+</script>
+	<?php
+});

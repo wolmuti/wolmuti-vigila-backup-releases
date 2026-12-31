@@ -145,7 +145,7 @@ def pagina(lang: str) -> str:
 <!-- wp:html -->
 <style>{stile}</style>
 <div class="up-pagina"><dl class="up-fatti">{"".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in x["fatti"])}</dl>
-<div class="up-demo"><a href="/demo/{NOME}/?demo&amp;lingua={lang}" target="_blank" rel="noopener">{e(x["demo"][0])}</a><span>{e(x["demo"][1])}</span></div>
+<div class="up-demo"><button type="button" aria-haspopup="dialog" data-demo="/demo/{NOME}/{lang}-index.html" data-titolo="{e(x["demo"][2])}" data-chiudi="{e(x["demo"][3])}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l12 7-12 7z" fill="#5BB8FF"/></svg>{e(x["demo"][0])}</button><span>{e(x["demo"][1])}</span></div>
 <div class="up-video"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="none" stroke="#5BB8FF" stroke-width="3"/><path d="M29 23l22 13-22 13z" fill="#5BB8FF"/></svg><b>{e(x["video"][0])}</b><span>{e(x["video"][1])}</span></div>
 <div class="up-nov"><h3>{e(x["novita"])}</h3>{novita}</div>
 <div class="up-sch"><h3>{e(x["schermate"][0])}</h3><div class="g">{foto}</div></div>
