@@ -23,7 +23,7 @@ test "$(stat -f %Lp "$DATI")" = 700
 # aggiornamento: si copia la nuova app sopra la vecchia, i dati restano
 echo "# segno" >> "$DATI/config.yaml"
 ditto "$APP" /tmp/nuova.app && rm -rf "$APP" && ditto /tmp/nuova.app "$APP"
-open "$APP"
+open -W "$APP"   # aspetta che l'icona abbia finito: altrimenti riavvierebbe il programma mentre qui sotto si chiude
 attendi
 grep -q "# segno" "$DATI/config.yaml"
 
