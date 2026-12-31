@@ -6,12 +6,12 @@
 
 <section class="section">
   <div class="section-head"><h2>{{ _('settings.mailboxes') }} <span class="count">· {{ cfg.mailboxes|length }}</span></h2>
-    {% if editable %}<a class="btn" href="/settings/mailbox/new">{{ _('settings.add_mailbox') }}</a>{% endif %}</div>
+    {% if editable %}<div class="actions"><a class="btn" href="/settings/mailbox/new">{{ _('settings.add_mailbox') }}</a><a class="btn" href="/settings/mailbox/new?type=microsoft365">{{ _('settings.add_microsoft') }}</a></div>{% endif %}</div>
   <div class="card">
     {% for mb in cfg.mailboxes %}
     <a class="row" {% if editable %}href="/settings/mailbox/{{ loop.index0 }}"{% endif %}>
       <span class="badge {{ 'b-failed' if mb.name in mailbox_errors else 'b-ok' }}">{{ _('settings.error') if mb.name in mailbox_errors else 'OK' }}</span>
-      <span class="main"><span class="title">{{ mb.name }}</span><span class="meta">{{ mb.username }} · {{ mb.host }}:{{ mb.port }} · {{ mb.folders|join(', ') }}</span></span>
+      <span class="main"><span class="title">{{ mb.name }}</span><span class="meta">{% if mb.kind == 'imap' %}{{ mb.username }} · {{ mb.host }}:{{ mb.port }}{% else %}{% if mb.shared or mb.username %}{{ mb.shared or mb.username }} · {% endif %}Microsoft 365{% endif %} · {{ mb.folders|join(', ') }}</span></span>
     </a>
     {% else %}<div class="empty">{{ _('settings.no_mailbox') }}</div>{% endfor %}
   </div>

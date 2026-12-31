@@ -1,6 +1,6 @@
 WOLMUTI VIGILA BACKUP (BETA)
 END USER LICENSE, BETA TERMS AND DISCLAIMER OF LIABILITY
-Terms version: 2 - December 2026
+Terms version: 3 - December 2026
 © 2026 Fly System di Toto Alex – wolmuti
 
 By installing, launching or using Wolmuti Vigila Backup (the "Software") you accept these terms. If you do not accept them, do not install or use the Software.
@@ -30,7 +30,7 @@ You are responsible for the configuration (mailboxes, rules, times, alert channe
 In this beta phase the program and its installer are NOT yet digitally signed with a certificate recognized by Microsoft and Apple. For this reason Windows (SmartScreen) and macOS (Gatekeeper) may show a warning such as "unknown publisher" or "unidentified developer": this is normal for unsigned programs. Signing will come with the official release. Download the Software only from wolmuti.com: wolmuti is not liable for copies obtained from other sources or modified by third parties.
 
 9. DATA, STATISTICS AND REPORTS
-a) The mails read, the history, the configuration and the passwords stay on your computer: wolmuti does not receive them and cannot read them. Passwords are saved encrypted, with a key kept on the same computer; mails and history are saved in an unencrypted archive.
+a) The mails read, the history, the configuration and the passwords stay on your computer: wolmuti does not receive them and cannot read them. Passwords are saved encrypted, with a key kept on the same computer. If you connect a Microsoft 365 mailbox you sign in on Microsoft's site: the Software does not see the password and saves, encrypted in the same way, a permission only to read mail, which you can revoke from your Microsoft account; the connection is made directly between your computer and Microsoft, under Microsoft's terms. Mails and history are saved in an unencrypted archive.
 b) On every installation or update, after these terms are accepted, the Software sends wolmuti an anonymous message used only for internal statistics: program name and version, previous version, operating system, processor architecture, language and the country set in the computer's regional settings. The IP address is not recorded and the message contains no identifiers. You can turn it off in Settings > Statistics.
 c) Daily usage statistics (with a random installation code) are sent only if you turn them on; you can turn them off at any time: the code is also deleted from the server.
 d) The Software checks on wolmuti.com whether a new version is available, without sending personal data. It does not update itself.

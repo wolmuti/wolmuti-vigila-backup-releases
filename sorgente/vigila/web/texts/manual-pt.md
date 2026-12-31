@@ -20,10 +20,18 @@ Quer ver como é antes de o configurar? Prima **[[demo.start]]**: os clientes e 
 ## 2. Ligar a caixa de correio
 Em **[[nav.settings]]** prima **[[settings.add_mailbox]]** e escreva servidor, utilizador e palavra-passe. Ao guardar, o programa tenta logo o acesso e diz-lhe se funciona. Pode ligar todas as caixas que quiser.
 - **Gmail e Google Workspace**: servidor `imap.gmail.com`, com uma palavra-passe de aplicação.
-- **Microsoft 365**: ainda não é suportado, porque a Microsoft já não aceita o acesso só com a palavra-passe. Por agora, reencaminhe os emails das cópias para uma caixa de outro fornecedor.
+- **Microsoft 365**: prima **[[settings.add_microsoft]]** e siga a parte abaixo. A palavra-passe escreve-se só no site da Microsoft.
 - **Outros fornecedores**: use o servidor IMAP que lhe indicarem.
 O programa só lê: não apaga, não move e não marca os emails como lidos. Da primeira vez lê os últimos 7 dias.
 Se durante meia hora não for possível ler uma caixa, recebe um aviso: sem emails ninguém pode saber como estão as cópias.
+### Microsoft 365
+Escreva um nome e, se os emails chegam a uma caixa partilhada, o endereço dela. Depois de **[[form.save]]** prima **[[microsoft.go]]** e aceda com a conta que pode ler a caixa. O programa só pede permissão para ler o correio (`Mail.Read`, ou `Mail.Read.Shared` para as caixas partilhadas): não pode eliminar, mover nem enviar nada.
+Normalmente o Microsoft 365 pede o consentimento de um administrador, uma só vez por organização. O acesso renova-se sozinho; se o programa ficar desligado 90 dias, se mudar a palavra-passe ou se alguém o retirar, recebe um aviso e repete-o.
+Se o programa pedir o **[[microsoft.client_id]]**, um administrador regista a aplicação no Microsoft Entra (`entra.microsoft.com`):
+- Em Registos de aplicações crie um novo registo, para uma só organização ou para várias.
+- Como plataforma escolha «Aplicações móveis e de ambiente de trabalho», e não Web, com o endereço de retorno `http://localhost/microsoft/return`.
+- Em Permissões de API adicione as permissões delegadas do Microsoft Graph `Mail.Read`, `offline_access`, `openid` e `profile`, mais `Mail.Read.Shared` para as caixas partilhadas. Depois conceda o consentimento do administrador.
+- Copie para o programa o ID da aplicação. Se a registou para uma só organização, escreva também o domínio dela. Não é preciso nenhum segredo do cliente.
 ![Ligar uma caixa de correio](casella)
 ## 3. Escolher as cópias a vigiar
 Cada cópia a vigiar é uma **tarefa**. O mais rápido é partir de um email já recebido: em **[[unmatched.title]]** prima **[[unmatched.create]]** e encontra já preenchidos remetente, assunto e programa. Verifique que o assunto não contém partes que mudam todos os dias, como datas ou números.
@@ -62,6 +70,7 @@ No Mac, se tinha a 0.2.0, mova a antiga app `Vigila Backup` para o Lixo depois d
 - **Linux**: `sudo apt remove vigila-backup` conserva os dados, `sudo apt purge vigila-backup` elimina-os. No Fedora e semelhantes, `sudo dnf remove vigila-backup` conserva-os: para os eliminar, apague a pasta indicada acima.
 ## 8. O que ainda não foi testado
 - Os emails verdadeiros de cada programa de cópias: o reconhecimento foi testado com exemplos. Verifique os primeiros resultados à mão.
+- As caixas Microsoft 365 de organizações verdadeiras: a leitura foi testada com um servidor de teste que responde como o da Microsoft.
 - A instalação em computadores diferentes dos usados nos testes automáticos.
 - O uso prolongado com muitas caixas e muitos clientes.
 ## 9. Assistência

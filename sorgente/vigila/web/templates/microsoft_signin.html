@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_form.html" import field %}
+{% block title %}{{ _('microsoft.signin') }}{% endblock %}
+{% block content %}
+<div class="head"><div><a href="/settings" class="back">← {{ _('settings.title') }}</a><h1>{{ _('microsoft.signin') }}</h1><p class="sub">{{ mb.name }}{% if mb.shared %} · {{ mb.shared }}{% endif %}</p></div></div>
+{% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
+<div class="card pad stack">
+  <p>{{ _('microsoft.signin_help') }}</p>
+  <p>{{ _('microsoft.admin_help') }}</p>
+  <div class="actions"><a class="btn primary" href="{{ address }}"{% if not local %} target="_blank"{% endif %} rel="noopener noreferrer">{{ _('microsoft.go') }}</a></div>
+</div>
+{% if not local %}
+<form method="post" class="card pad form">
+  {{ field('address', _('microsoft.paste'), hint=_('microsoft.paste_help'), required=True, wide=True) }}
+  <div class="wide"><button class="btn" type="submit">{{ _('microsoft.paste_go') }}</button></div>
+</form>
+{% endif %}
+{% endblock %}

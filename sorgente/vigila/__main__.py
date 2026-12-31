@@ -126,13 +126,16 @@ def cmd_check(args) -> int:
 
 
 def cmd_test_mailbox(args) -> int:
+    from .config import MICROSOFT
+    from .mail import microsoft
     from .mail.imap_reader import ImapError, test_connection
     from . import errors
-    cfg = _load_accepted(args).config
+    engine = _load_accepted(args)
+    cfg = engine.config
     rc = 0
     for mb in cfg.mailboxes:
         try:
-            folders = test_connection(mb)
+            folders = microsoft.test_connection(mb, engine.accounts) if mb.kind == MICROSOFT else test_connection(mb)
             print(f"OK   {mb.name} ({mb.username}): {len(folders)}")
         except ImapError as exc:
             print(f"FAIL {mb.name}: {errors.explain(cfg.language, exc)}")

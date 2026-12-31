@@ -1,5 +1,9 @@
 # Controlli fatti, con la data
 
+## 0.4.0-beta.1 (in preparazione)
+- Microsoft 365, documentazione Microsoft letta il 31/12/2026: `Mail.Read` delegato è il permesso minimo che dà il testo delle mail (`Mail.ReadBasic` non lo dà, `IMAP.AccessAsUser.All` permetterebbe anche di cancellare). Accesso con codice di autorizzazione e PKCE, senza segreti; il «device code» è escluso perché Microsoft consiglia di bloccarlo.
+- Con le impostazioni consigliate da Microsoft questi permessi richiedono il consenso di un amministratore.
+
 ## 0.3.0-beta.1
 Che cosa mancava rispetto alle policy Wolmuti nella 0.2.0-beta.1, ora corretto: nome senza «Wolmuti», due lingue invece di cinque, niente ARM per Windows e Linux, due file per Mac, nessuna demo sul sito, controlli di sicurezza non ripetuti da soli.
 
@@ -18,4 +22,4 @@ Che cosa mancava rispetto alle policy Wolmuti nella 0.2.0-beta.1, ora corretto: 
 - Programma non ancora firmato per Windows e macOS: lo dicono la pagina e il manuale. Arriva con la versione ufficiale.
 - Nessun video: nel programma e nella pagina c'è lo spazio «Video in arrivo».
 - Il riconoscimento delle mail è provato su esempi, non su mail vere dei programmi di backup.
-- Microsoft 365 richiede OAuth2, non ancora supportato.
+- Microsoft 365: provato con un server di prova, non ancora con un'organizzazione vera.

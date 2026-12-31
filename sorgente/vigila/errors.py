@@ -9,7 +9,8 @@ import urllib.error
 
 from .i18n import t
 
-KINDS = ("auth", "address", "certificate", "timeout", "refused", "folder", "other")
+KINDS = ("auth", "address", "certificate", "timeout", "refused", "folder", "signin", "consent", "app", "access",
+         "other")
 
 
 def kind_of(exc: BaseException | None) -> str:

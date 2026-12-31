@@ -1,3 +1,8 @@
+## 0.4.0-beta.1 · en preparación
+### Añadido
+- Lee los buzones de **Microsoft 365**, también compartidos. Se accede en el sitio de Microsoft y el programa solo recibe permiso para leer el correo.
+### Cambiado
+- Las condiciones hablan también del acceso a Microsoft 365: en el primer arranque hay que leerlas y aceptarlas de nuevo. Hasta entonces la vigilancia queda parada.
 ## 0.3.0-beta.1 · 31/12/2026
 ### Añadido
 - Cinco idiomas: italiano, inglés, francés, portugués y español, también para avisos, manual y condiciones.

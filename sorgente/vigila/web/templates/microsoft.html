@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_form.html" import field, area %}
+{% block title %}{{ _('microsoft.title') }}{% endblock %}
+{% block content %}
+<div class="head"><div><a href="/settings" class="back">← {{ _('settings.title') }}</a><h1>{{ _('microsoft.title') }}</h1><p class="sub">{{ _('mailbox.help') }}</p></div></div>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+<form method="post" class="card pad form">
+  <input type="hidden" name="original" value="{{ original }}">
+  <input type="hidden" name="type" value="microsoft365">
+  {{ field('name', _('mailbox.name'), v.name, required=True, hint=_('microsoft.name_hint')) }}
+  {{ field('shared', _('microsoft.shared'), v.shared, hint=_('microsoft.shared_hint'), placeholder='backup@example.com') }}
+  {{ area('folders', _('mailbox.folders'), v.folders or 'INBOX', _('microsoft.folders_hint')) }}
+  {% if not own_app %}<details class="wide"{{ ' open' if v.client_id or v.tenant }}><summary>{{ _('microsoft.own_app') }}</summary><div class="form">{% endif %}
+  {{ field('client_id', _('microsoft.client_id'), v.client_id, hint=_('microsoft.client_id_hint'), required=own_app) }}
+  {{ field('tenant', _('microsoft.tenant'), v.tenant, hint=_('microsoft.tenant_hint')) }}
+  {% if not own_app %}</div></details>{% endif %}
+  <div class="wide stack">
+    <p class="sub">{{ _('microsoft.next') }}</p>
+    {% if index != 'new' and v.key %}<p><a href="/microsoft?mailbox={{ v.key }}">{{ _('microsoft.again') }}</a></p>{% endif %}
+    {% include "_save.html" %}
+  </div>
+</form>
+{% endblock %}

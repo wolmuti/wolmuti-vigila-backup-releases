@@ -28,7 +28,7 @@ log = logging.getLogger(__name__)
 APP = "vigila-backup"
 API = os.environ.get("VIGILA_WOLMUTI_API", "https://wolmuti.com/wp-json/wolmuti/v1")
 EMAIL = "support@wolmuti.com"
-TERMS_VERSION = 2
+TERMS_VERSION = 3
 # time to turn the message off in Settings after accepting the terms
 FIRST_MESSAGE_DELAY = timedelta(minutes=10)
 _lock = threading.Lock()

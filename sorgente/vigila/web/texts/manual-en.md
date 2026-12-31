@@ -20,10 +20,18 @@ Want to see what it looks like before setting it up? Press **[[demo.start]]**: c
 ## 2. Connecting the mailbox
 In **[[nav.settings]]** press **[[settings.add_mailbox]]** and enter server, user and password. When you save, the program tries to sign in at once and tells you whether it works. You can connect as many mailboxes as you like.
 - **Gmail and Google Workspace**: server `imap.gmail.com`, with an app password.
-- **Microsoft 365**: not supported yet, because Microsoft no longer accepts sign-in with a password alone. For now forward the backup mails to a mailbox from another provider.
+- **Microsoft 365**: press **[[settings.add_microsoft]]** and follow the part below. The password is typed only on Microsoft's site.
 - **Other providers**: use the IMAP server they give you.
 The program only reads: it never deletes, moves or marks mails as read. The first time it reads the last 7 days.
 If a mailbox cannot be read for half an hour you receive an alert: without mails nobody can know how the backups are going.
+### Microsoft 365
+Enter a name and, if the mails arrive in a shared mailbox, its address. After **[[form.save]]** press **[[microsoft.go]]** and sign in with the account that can read the mailbox. The program only asks for permission to read mail (`Mail.Read`, or `Mail.Read.Shared` for shared mailboxes): it cannot delete, move or send anything.
+Microsoft 365 usually asks for the consent of an administrator, only once per organization. The access renews itself; if the program stays off for 90 days, if you change the password or if somebody removes it, you receive an alert and sign in again.
+If the program asks for the **[[microsoft.client_id]]**, an administrator registers the application in Microsoft Entra (`entra.microsoft.com`):
+- In App registrations create a new registration, for a single organization or for multiple organizations.
+- As platform choose “Mobile and desktop applications”, not Web, with the redirect address `http://localhost/microsoft/return`.
+- In API permissions add the Microsoft Graph delegated permissions `Mail.Read`, `offline_access`, `openid` and `profile`, plus `Mail.Read.Shared` for shared mailboxes. Then grant admin consent.
+- Copy the application ID into the program. If you registered it for a single organization, enter its domain too. No client secret is needed.
 ![Connecting a mailbox](casella)
 ## 3. Choosing the backups to monitor
 Each backup to monitor is a **job**. The quickest way is to start from a mail already received: in **[[unmatched.title]]** press **[[unmatched.create]]** and you will find sender, subject and software already filled in. Check that the subject does not contain parts that change every day, such as dates or numbers.
@@ -62,6 +70,7 @@ On a Mac, if you had 0.2.0, move the old `Vigila Backup` app to the Trash after 
 - **Linux**: `sudo apt remove vigila-backup` keeps the data, `sudo apt purge vigila-backup` deletes them. On Fedora and similar `sudo dnf remove vigila-backup` keeps them: to delete them, delete the folder shown above.
 ## 8. What has not been tested yet
 - Real mails from each backup program: recognition was tested on examples. Check the first results by hand.
+- Microsoft 365 mailboxes of real organizations: reading was tested with a test server that answers like Microsoft's.
 - Installation on computers other than those used for the automatic tests.
 - Long-term use with many mailboxes and many customers.
 ## 9. Support

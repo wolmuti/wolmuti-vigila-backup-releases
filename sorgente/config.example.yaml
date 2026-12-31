@@ -22,7 +22,8 @@ web:
 # Caselle da leggere: puoi aggiungerne quante vuoi.
 # Mailboxes to read: add as many as you need.
 # Gmail / Google Workspace: imap.gmail.com, password per le app / app password
-# Microsoft 365: outlook.office365.com (non ancora supportato: serve OAuth2 / not supported yet: needs OAuth2)
+# Microsoft 365: si aggiunge dalla pagina Impostazioni, dove si fa anche l'accesso
+#   / add it from the Settings page, where you also sign in
 # Il programma legge soltanto: non cancella e non sposta le mail.
 # The program only reads: mails are never deleted or moved.
 # -----------------------------------------------------------------------------
@@ -41,6 +42,13 @@ mailboxes:
   #   username: altri.backup@example.com
   #   password: "xxxx xxxx xxxx xxxx"
   #   folders: [INBOX, Backup]
+
+  # - type: microsoft365
+  #   name: backup-cliente
+  #   client_id: 00000000-0000-0000-0000-000000000000   # ID applicazione, non è una password / application ID, not a password
+  #   tenant: cliente.example           # solo se l'applicazione è di una sola organizzazione / only for single-organization applications
+  #   shared: backup@cliente.example    # solo per una casella condivisa / only for a shared mailbox
+  #   folders: [INBOX, INBOX/Backup]
 
 # -----------------------------------------------------------------------------
 # Notifiche / Notifications

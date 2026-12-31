@@ -1,3 +1,8 @@
+## 0.4.0-beta.1 · en préparation
+### Ajouté
+- Il lit les boîtes **Microsoft 365**, y compris partagées. Vous vous connectez sur le site de Microsoft et le programme reçoit seulement l'autorisation de lire les e-mails.
+### Modifié
+- Les conditions parlent aussi de l'accès à Microsoft 365 : au premier démarrage, il faut les lire et les accepter à nouveau. D'ici là, la surveillance reste arrêtée.
 ## 0.3.0-beta.1 · 31/12/2026
 ### Ajouté
 - Cinq langues : italien, anglais, français, portugais et espagnol, aussi pour les alertes, le manuel et les conditions.

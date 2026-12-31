@@ -20,10 +20,18 @@ Vuoi vedere com'è prima di configurarlo? Premi **[[demo.start]]**: clienti e ma
 ## 2. Collegare la casella
 In **[[nav.settings]]** premi **[[settings.add_mailbox]]** e scrivi server, utente e password. Quando salvi, il programma prova subito l'accesso e ti dice se funziona. Puoi collegare quante caselle vuoi.
 - **Gmail e Google Workspace**: server `imap.gmail.com`, con una password per le app.
-- **Microsoft 365**: non è ancora supportato, perché Microsoft non accetta più l'accesso con la sola password. Per ora inoltra le mail dei backup a una casella di un altro fornitore.
+- **Microsoft 365**: premi **[[settings.add_microsoft]]** e segui la parte qui sotto. La password si scrive solo sul sito di Microsoft.
 - **Altri fornitori**: usa il server IMAP che ti indicano loro.
 Il programma legge soltanto: non cancella, non sposta e non segna le mail come lette. La prima volta legge gli ultimi 7 giorni.
 Se per mezz'ora una casella non si riesce a leggere, ricevi un avviso: senza mail nessuno può sapere come vanno i backup.
+### Microsoft 365
+Scrivi un nome e, se le mail arrivano in una casella condivisa, il suo indirizzo. Dopo **[[form.save]]** premi **[[microsoft.go]]** e accedi con l'account che può leggere la casella. Il programma chiede solo il permesso di leggere la posta (`Mail.Read`, o `Mail.Read.Shared` per le caselle condivise): non può cancellare, spostare o inviare nulla.
+Di solito Microsoft 365 chiede il consenso di un amministratore, una volta sola per organizzazione. L'accesso si rinnova da solo; se il programma resta spento per 90 giorni, se cambi la password o se qualcuno lo toglie, ricevi un avviso e lo ripeti.
+Se il programma chiede l'**[[microsoft.client_id]]**, un amministratore registra l'applicazione in Microsoft Entra (`entra.microsoft.com`):
+- In Registrazioni app crea una nuova registrazione, per una sola organizzazione o per più organizzazioni.
+- Come piattaforma scegli «Applicazioni per dispositivi mobili e desktop», non Web, con l'indirizzo di ritorno `http://localhost/microsoft/return`.
+- In Autorizzazioni API aggiungi le autorizzazioni delegate di Microsoft Graph `Mail.Read`, `offline_access`, `openid` e `profile`, più `Mail.Read.Shared` per le caselle condivise. Poi concedi il consenso amministratore.
+- Copia nel programma l'ID applicazione. Se l'hai registrata per una sola organizzazione, scrivi anche il suo dominio. Non serve nessun segreto client.
 ![Collegare una casella](casella)
 ## 3. Scegliere i backup da controllare
 Ogni backup da controllare è un **job**. Il modo più rapido è partire da una mail già arrivata: in **[[unmatched.title]]** premi **[[unmatched.create]]** e trovi già compilati mittente, oggetto e programma. Controlla che l'oggetto non contenga parti che cambiano ogni giorno, come date o numeri.
@@ -62,6 +70,7 @@ Su Mac, se avevi la 0.2.0, dopo l'aggiornamento sposta nel Cestino la vecchia ap
 - **Linux**: `sudo apt remove vigila-backup` conserva i dati, `sudo apt purge vigila-backup` li elimina. Su Fedora e simili `sudo dnf remove vigila-backup` li conserva: per eliminarli cancella la cartella indicata sopra.
 ## 8. Che cosa non è ancora stato provato
 - Le mail vere dei singoli programmi di backup: il riconoscimento è stato provato su esempi. Controlla i primi esiti a mano.
+- Le caselle Microsoft 365 di organizzazioni vere: la lettura è stata provata con un server di prova che risponde come quello di Microsoft.
 - L'installazione su computer diversi da quelli usati per le prove automatiche.
 - Un uso prolungato con molte caselle e molti clienti.
 ## 9. Assistenza
