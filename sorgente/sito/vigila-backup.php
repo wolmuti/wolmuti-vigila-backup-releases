@@ -4,7 +4,7 @@
  *   - https://wolmuti.com/demo/wolmuti-vigila-backup/: la demo, cioè le pagine del programma con clienti inventati;
  *   - nelle pagine in francese, portoghese e spagnolo mette i testi di quelle lingue scritti nella voce.
  *   - nella pagina del programma mette il riquadro che riconosce il computer, come nelle altre pagine;
- *   - il pulsante della demo la apre in una finestra dentro la pagina stessa;
+ *   - il pulsante della demo la apre in una finestra dentro la pagina stessa, e Indietro del browser la chiude;
  *   - nella pagina Tools di ogni lingua mette la scheda del programma, prima di Wolmuti Clone.
  * Versione, file e repository si leggono dalla voce «vigila-backup» di Software wolmuti.
  */
@@ -166,6 +166,7 @@ add_action('wp_footer', function () {
 	var b = document.querySelector('.up-demo button[data-demo]');
 	if (!b) return;
 	if (!window.HTMLDialogElement) { b.parentNode.hidden = true; return; }
+	if (history.state && history.state.vbDemo) history.replaceState(null, '');
 	b.addEventListener('click', function () {
 		var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('strong'), x = document.createElement('button'), f = document.createElement('iframe'), prima = document.documentElement.style.overflow;
 		d.className = 'vb-demo';
@@ -177,22 +178,46 @@ add_action('wp_footer', function () {
 		x.addEventListener('click', function () { d.close(); });
 		f.src = b.dataset.demo;
 		f.addEventListener('load', function () {
-			var w = f.contentDocument;
-			if (!w) return;
-			w.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.close(); });
-			w.addEventListener('click', function (e) {
-				var a = e.target.closest('a[href^="http"]');
+			var w = f.contentWindow, doc = f.contentDocument;
+			if (!doc) return;
+			/* Dentro la demo si cambia pagina senza lasciare tracce nella cronologia: così Indietro chiude subito la finestra. */
+			function vai(indirizzo) { w.location.replace(new URL(indirizzo, doc.baseURI).href); }
+			doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.close(); });
+			doc.addEventListener('click', function (e) {
+				var a = e.target.closest('a[href]'), v = a && a.getAttribute('href');
 				if (!a) return;
 				e.preventDefault();
-				if (a.href.split('#')[0] === location.href.split('#')[0].split('?')[0]) d.close(); else window.open(a.href, '_blank', 'noopener');
+				if (v[0] === '#') { var p = doc.getElementById(v.slice(1)); if (p) { p.scrollIntoView(); p.focus(); } }
+				else if (!/^[a-z]+:/i.test(v)) vai(v);
+				else if (a.href.split('#')[0] === location.href.split(/[?#]/)[0]) d.close();
+				else window.open(a.href, '_blank', 'noopener');
 			});
+			w.addEventListener('submit', function (e) {
+				var m = e.target, tipo = m.dataset.demo, c = m.elements, lingua = doc.documentElement.lang, qui = w.location.pathname.split('/').pop(), dove = '';
+				if (tipo === 'language' || (tipo === 'theme' && c.code.value !== lingua)) dove = qui.replace(/^[a-z]{2}-/, c.code.value + '-');
+				if (tipo === 'log') dove = lingua + '-log' + (c.show.value === 'all' ? '' : '-show-' + c.show.value) + '.html';
+				if (!dove) return;
+				if (tipo === 'theme') try { w.localStorage.setItem('tema', c.theme.value); } catch (x) { /* senza memoria */ }
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				vai(dove);
+			}, true);
 		});
-		d.addEventListener('close', function () { document.documentElement.style.overflow = prima; d.remove(); b.focus(); });
+		function indietro() { d.close(); }
+		d.addEventListener('close', function () {
+			window.removeEventListener('popstate', indietro);
+			if (history.state && history.state.vbDemo) history.back();
+			document.documentElement.style.overflow = prima;
+			d.remove();
+			b.focus({ preventScroll: true });
+		});
 		h.append(t, x);
 		d.append(h, f);
 		document.body.append(d);
 		document.documentElement.style.overflow = 'hidden';
 		d.showModal();
+		history.pushState({ vbDemo: 1 }, '');
+		window.addEventListener('popstate', indietro);
 	});
 })();
 </script>
