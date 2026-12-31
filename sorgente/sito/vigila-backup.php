@@ -3,6 +3,7 @@
  * Wolmuti Vigila Backup su wolmuti.com. Si usa con Code Snippets («Esegui ovunque») insieme allo snippet «wolmuti Software».
  *   - https://wolmuti.com/demo/wolmuti-vigila-backup/: la demo, cioè le pagine del programma con clienti inventati;
  *   - nelle pagine in francese, portoghese e spagnolo mette i testi di quelle lingue scritti nella voce.
+ *   - nella pagina del programma mette il riquadro che riconosce il computer, come nelle altre pagine (lo anima lo script del sito);
  *   - nella pagina Tools di ogni lingua mette la scheda del programma, prima di Wolmuti Clone.
  * Versione, file e repository si leggono dalla voce «vigila-backup» di Software wolmuti.
  */
@@ -107,3 +108,20 @@ add_filter('the_content', function ($html) {
 			. '</p><a class="wm-pg-btn" href="' . esc_url(home_url('/' . $l . '/' . $t[0] . '/')) . '">' . $m[1] . '</a></div></div>' . $m[0];
 	}, $html, 1) ?? $html;
 }, 1002);
+
+/* Il riquadro che propone il file adatto al computer di chi legge. Se il sito lo aggiunge già, non fa nulla. */
+add_filter('the_content', function ($html) {
+	if (strpos($html, 'WolmutiVigilaBackup_') === false || strpos($html, 'up-pagina') === false || strpos($html, 'class="wm-auto"') !== false) {
+		return $html;
+	}
+	$t = [
+		'it' => ['per' => 'Scarica per', 'scegli' => 'Scegli il sistema', 'arm' => 'Hai un computer ARM? Scarica questa versione', 'x64' => 'Hai un computer Intel o AMD? Scarica questa versione', 'linux' => '.deb per Ubuntu, Debian e Mint; .rpm per Fedora e openSUSE; la versione portatile per tutte le altre.', 'tel' => 'Questo programma è per computer. Copia il link e aprilo dal computer.', 'copia' => 'Copia il link', 'copiato' => 'Link copiato', 'altri' => 'Tutti i file sono qui sotto.'],
+		'en' => ['per' => 'Download for', 'scegli' => 'Choose your system', 'arm' => 'Have an ARM computer? Download this version', 'x64' => 'Have an Intel or AMD computer? Download this version', 'linux' => '.deb for Ubuntu, Debian and Mint; .rpm for Fedora and openSUSE; the portable version for all the others.', 'tel' => 'This program is for computers. Copy the link and open it on your computer.', 'copia' => 'Copy the link', 'copiato' => 'Link copied', 'altri' => 'All files are listed below.'],
+		'fr' => ['per' => 'Télécharger pour', 'scegli' => 'Choisissez votre système', 'arm' => 'Vous avez un ordinateur ARM ? Téléchargez cette version', 'x64' => 'Vous avez un ordinateur Intel ou AMD ? Téléchargez cette version', 'linux' => '.deb pour Ubuntu, Debian et Mint ; .rpm pour Fedora et openSUSE ; la version portable pour toutes les autres.', 'tel' => 'Ce programme est destiné aux ordinateurs. Copiez le lien et ouvrez-le sur votre ordinateur.', 'copia' => 'Copier le lien', 'copiato' => 'Lien copié', 'altri' => 'Tous les fichiers sont ci-dessous.'],
+		'pt' => ['per' => 'Transferir para', 'scegli' => 'Escolha o seu sistema', 'arm' => 'Tem um computador ARM? Transfira esta versão', 'x64' => 'Tem um computador Intel ou AMD? Transfira esta versão', 'linux' => '.deb para Ubuntu, Debian e Mint; .rpm para Fedora e openSUSE; a versão portátil para todas as outras.', 'tel' => 'Este programa é para computadores. Copie o link e abra-o no computador.', 'copia' => 'Copiar o link', 'copiato' => 'Link copiado', 'altri' => 'Todos os ficheiros estão abaixo.'],
+		'es' => ['per' => 'Descargar para', 'scegli' => 'Elige tu sistema', 'arm' => '¿Tienes un ordenador ARM? Descarga esta versión', 'x64' => '¿Tienes un ordenador Intel o AMD? Descarga esta versión', 'linux' => '.deb para Ubuntu, Debian y Mint; .rpm para Fedora y openSUSE; la versión portátil para todas las demás.', 'tel' => 'Este programa es para ordenadores. Copia el enlace y ábrelo en tu ordenador.', 'copia' => 'Copiar el enlace', 'copiato' => 'Enlace copiado', 'altri' => 'Todos los archivos están más abajo.'],
+	];
+	$l = function_exists('pll_current_language') ? (string) pll_current_language() : 'en';
+	$i = strpos($html, '<div class="wd-grid">');
+	return $i === false ? $html : substr_replace($html, '<div class="wm-auto" hidden data-t="' . esc_attr(wp_json_encode($t[$l] ?? $t['en'], JSON_UNESCAPED_UNICODE)) . '"></div>', $i, 0);
+}, 1003);
