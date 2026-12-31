@@ -11,6 +11,7 @@ import threading
 from pathlib import Path
 
 from . import __version__, runtime
+from .i18n import system_language, t
 
 
 def default_config_path() -> Path:
@@ -46,7 +47,7 @@ def _load_accepted(args):
     from . import wolmuti
     engine = _load(args)
     if not wolmuti.accepted(engine.db):
-        sys.exit("Apri la dashboard e accetta le condizioni. / Open the dashboard and accept the terms.")
+        sys.exit(t(engine.lang, "run.accept"))
     return engine
 
 
@@ -86,11 +87,10 @@ def cmd_run(args) -> int:
 
     threading.Thread(target=engine.loop, name="vigila-loop", daemon=True).start()
     threading.Thread(target=services, name="vigila-wolmuti", daemon=True).start()
-    log.info("Vigila Backup %s on http://%s:%s", __version__, cfg.web.host, cfg.web.port)
+    log.info("Wolmuti Vigila Backup %s on http://%s:%s", __version__, cfg.web.host, cfg.web.port)
     if runtime.portable():
-        print(f"\n  Vigila Backup {__version__} BETA - by wolmuti\n  http://localhost:{cfg.web.port}\n\n"
-              "  Lascia aperta questa finestra: chiudendola il controllo si ferma.\n"
-              "  Keep this window open: closing it stops the monitoring.\n")
+        print(f"\n  Wolmuti Vigila Backup {__version__} BETA\n  http://localhost:{cfg.web.port}\n\n"
+              f"  {t(engine.lang, 'run.portable')}\n")
         threading.Thread(target=runtime.wait_and_open, args=(cfg.web.port,), daemon=True).start()
     try:
         server.run()
@@ -112,7 +112,7 @@ def cmd_open(args) -> int:
 
 
 def cmd_check(args) -> int:
-    from .i18n import t
+    from . import errors as reasons
     engine = _load_accepted(args)
     errors = engine.poll_mailboxes()
     sent = engine.evaluate()
@@ -120,21 +120,22 @@ def cmd_check(args) -> int:
     for v in sorted(engine.views(), key=lambda v: -v.status.severity):
         print(f"{t(lang, 'status.' + v.status.value):<16} {v.job.client} · {v.job.name}")
     for name, err in errors.items():
-        print(f"! {name}: {err}", file=sys.stderr)
-    print(f"-- {len(sent)} notifiche/notifications")
+        print(f"! {name}: {reasons.explain(lang, err)}", file=sys.stderr)
+    print("-- " + t(lang, "run.sent", n=len(sent)))
     return 1 if errors else 0
 
 
 def cmd_test_mailbox(args) -> int:
     from .mail.imap_reader import ImapError, test_connection
+    from . import errors
     cfg = _load_accepted(args).config
     rc = 0
     for mb in cfg.mailboxes:
         try:
             folders = test_connection(mb)
-            print(f"OK   {mb.name} ({mb.username}) - {len(folders)} folders")
+            print(f"OK   {mb.name} ({mb.username}): {len(folders)}")
         except ImapError as exc:
-            print(f"FAIL {mb.name}: {exc}")
+            print(f"FAIL {mb.name}: {errors.explain(cfg.language, exc)}")
             rc = 1
     return rc
 
@@ -150,7 +151,7 @@ def cmd_test_notify(args) -> int:
 
 
 def cmd_parse(args) -> int:
-    """Show what Vigila Backup understands from saved .eml files (no config needed)."""
+    """Show what the program understands from saved .eml files (no config needed)."""
     from .mail.message import parse_raw
     from .parsers import parse_message
     for f in args.files:
@@ -183,19 +184,20 @@ def _system_libraries() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _system_libraries()
-    p = argparse.ArgumentParser(prog="vigila", description="Vigila Backup BETA by wolmuti - backup email monitor")
+    lang = system_language()
+    p = argparse.ArgumentParser(prog="vigila", description="Wolmuti Vigila Backup BETA")
     p.add_argument("--config", "-c", default=str(default_config_path()), help="config.yaml path")
     p.add_argument("--verbose", "-v", action="store_true")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd")
-    sub.add_parser("run", help="start monitor + web dashboard (default)")
-    sub.add_parser("open", help="open the dashboard in the browser")
-    sub.add_parser("check", help="read mailboxes once, print status, send due alerts")
-    sub.add_parser("test-mailbox", help="try to log in to every mailbox")
-    sub.add_parser("test-notify", help="send a test notification to every channel")
-    sp = sub.add_parser("parse", help="parse .eml files and show the result")
+    sub.add_parser("run", help=t(lang, "cli.run"))
+    sub.add_parser("open", help=t(lang, "cli.open"))
+    sub.add_parser("check", help=t(lang, "cli.check"))
+    sub.add_parser("test-mailbox", help=t(lang, "cli.test_mailbox"))
+    sub.add_parser("test-notify", help=t(lang, "cli.test_notify"))
+    sp = sub.add_parser("parse", help=t(lang, "cli.parse"))
     sp.add_argument("files", nargs="+")
-    sub.add_parser("init", help="create a config.yaml from the example")
+    sub.add_parser("init", help=t(lang, "cli.init"))
     args = p.parse_args(argv)
     cmd = args.cmd or ("open" if runtime.FROZEN and not runtime.portable() else "run")
     if cmd not in ("parse", "init", "open"):

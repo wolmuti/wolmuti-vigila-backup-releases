@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_form.html" import video %}
+{% block title %}{{ _('nav.guide') }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ _('nav.guide') }}</h1></div>
+<div class="two">
+  <div class="stack">
+    {{ video(_('guide.start'), videos.start, _) }}
+    <div class="actions"><a class="btn primary" href="/guide/manual">{{ _('guide.open') }}</a><a class="btn" href="/guide/news">{{ _('guide.news') }}</a></div>
+  </div>
+  <div class="stack">
+    <div class="card pad stack"><h2>{{ _('guide.start') }}</h2><ol class="steps">{% for n in (1, 2, 3) %}<li>{{ _('guide.step%d' % n) }}</li>{% endfor %}</ol></div>
+    <div class="card pad stack"><h2>{{ _('guide.others') }}</h2>
+      {% for k in ('job', 'alerts') %}<div>{% if videos[k] %}<a href="{{ videos[k] }}" target="_blank" rel="noopener">{{ _('guide.v_' + k) }}</a>{% else %}{{ _('guide.v_' + k) }} <span class="tag">{{ _('guide.video_soon') }}</span>{% endif %}</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -6,19 +6,23 @@ const fs = require("fs"), os = require("os"), path = require("path");
 
 const ROOT = path.resolve(__dirname, "../..");
 const VERSIONE = fs.readFileSync(path.join(ROOT, "vigila/__init__.py"), "utf8").match(/"(.+)"/)[1];
-const ICONA = fs.readFileSync(path.join(ROOT, "pacchetti/icone/icona.svg"), "utf8");
+const LOGO = fs.readFileSync(path.join(ROOT, "vigila/web/static/logo-scuro.png")).toString("base64");
 const URL = "http://localhost:8420";
 const TESTI = {
-  it: { md: "manuale-it.md", pdf: `Manuale-Vigila-Backup-${VERSIONE}-ITA.pdf`, sotto: "Manuale d'uso", v: "versione", locale: "it-IT" },
-  en: { md: "manual-en.md", pdf: `User-Guide-Vigila-Backup-${VERSIONE}-ENG.pdf`, sotto: "User guide", v: "version", locale: "en-GB" },
+  it: { sotto: "Manuale d'uso", v: "versione", locale: "it-IT" },
+  en: { sotto: "User guide", v: "version", locale: "en-GB" },
+  fr: { sotto: "Manuel d'utilisation", v: "version", locale: "fr-FR" },
+  pt: { sotto: "Manual de utilização", v: "versão", locale: "pt-PT" },
+  es: { sotto: "Manual de uso", v: "versión", locale: "es-ES" },
 };
+const carattere = (n) => `@font-face{font-family:${n};font-weight:100 900;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, "vigila/web/static/font", n.toLowerCase() + ".woff2")).toString("base64")})}`;
 
-const CSS = `@page{size:A4;margin:18mm 18mm 20mm}body{font-family:Inter,"Segoe UI",Roboto,sans-serif;color:#0F172A;font-size:10.5pt;line-height:1.55;margin:0}
-.cop{background:#0F1E36;color:#fff;border-radius:18px;padding:26px 30px;display:flex;gap:22px;align-items:center;margin-bottom:22px}.cop svg{width:84px;flex:none}
-.cop h1{margin:0;font-size:25pt;line-height:1.15}.cop p{margin:6px 0 0;color:#CBD5E1}.beta{background:#60A5FA;color:#0F1E36;font-weight:800;font-size:9pt;padding:2px 8px;border-radius:4px;vertical-align:middle}
+const CSS = `${carattere("Inter")}${carattere("Montserrat")}@page{size:A4;margin:18mm 18mm 20mm}body{font-family:Inter,sans-serif;color:#0B1F3A;font-size:10.5pt;line-height:1.55;margin:0}
+h1,h2,h3,.beta{font-family:Montserrat,sans-serif}.cop{background:#0B1F3A;color:#fff;border-radius:12px;padding:26px 30px;display:flex;gap:22px;align-items:center;margin-bottom:22px}.cop img{width:84px;flex:none}
+.cop h1{margin:0;font-size:23pt;line-height:1.15}.cop p{margin:6px 0 0;color:#B4C6DE}.beta{background:#5BB8FF;color:#0B1F3A;font-weight:800;font-size:9pt;padding:2px 8px;border-radius:5px;vertical-align:middle}
 h2{font-size:15pt;margin:24px 0 6px;break-after:avoid}h3{font-size:11.5pt;margin:14px 0 4px;break-after:avoid}p{margin:6px 0}li{margin:3px 0}ul{padding-left:20px;margin:6px 0}
-figure{margin:12px 0;break-inside:avoid}figure img{width:100%;border:1px solid #E2E8F0;border-radius:8px}figcaption{font-size:9pt;color:#475569;margin-top:4px}
-.nota{background:#EFF6FF;border-radius:8px;padding:10px 14px;break-inside:avoid}code{background:#EEF2F6;border-radius:4px;padding:1px 4px;font-size:9.5pt}`;
+figure{margin:12px 0;break-inside:avoid}figure img{width:100%;border:1px solid #DCE3EC;border-radius:8px}figcaption{font-size:9pt;color:#4F5B70;margin-top:4px}
+.nota{background:#E6F2FC;border-radius:8px;padding:10px 14px;break-inside:avoid}code{background:#F3F5F8;border-radius:5px;padding:1px 4px;font-size:9.5pt}`;
 
 const inline = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, "<code>$1</code>");
@@ -46,13 +50,13 @@ async function schermate(browser, lingua) {
     for (let i = 0; ; i++) {
       try { await fetch(URL + "/health"); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); }
     }
-    const pagina = await browser.newPage({ viewport: { width: 1080, height: 600 }, deviceScaleFactor: 1.6, locale: TESTI[lingua].locale, timezoneId: "Europe/Rome" });
+    const pagina = await browser.newPage({ viewport: { width: 1080, height: 640 }, deviceScaleFactor: 1.5, locale: TESTI[lingua].locale, timezoneId: "Europe/Rome" });
     const foto = {};
     const scatta = async (nome, clip) => { foto[nome] = (await pagina.screenshot({ fullPage: !clip, clip })).toString("base64"); };
     await pagina.goto(URL);
     await pagina.check("[name=accept]"); await pagina.check("[name=clauses]");
     await pagina.click("button.primary");
-    await scatta("vuoto", { x: 0, y: 0, width: 1080, height: 480 });
+    await scatta("vuoto", { x: 0, y: 0, width: 1080, height: 470 });
     await pagina.goto(URL + "/settings/mailbox/new"); await scatta("casella");
     await pagina.goto(URL + "/edit-job"); await scatta("job");
     await pagina.goto(URL); await pagina.click("[name=on]");
@@ -71,12 +75,14 @@ async function schermate(browser, lingua) {
   const uscita = path.join(ROOT, "docs");
   const browser = await chromium.launch();
   for (const [lingua, x] of Object.entries(TESTI)) {
-    const corpo = rendi(fs.readFileSync(path.join(__dirname, x.md), "utf8"), await schermate(browser, lingua));
+    const testi = JSON.parse(fs.readFileSync(path.join(ROOT, `vigila/i18n/${lingua}.json`), "utf8"));
+    const md = fs.readFileSync(path.join(ROOT, `vigila/web/texts/manual-${lingua}.md`), "utf8").replace(/\[\[(.+?)\]\]/g, (_, k) => testi[k]);
+    const corpo = rendi(md, await schermate(browser, lingua));
     const pagina = await browser.newPage();
-    await pagina.setContent(`<!doctype html><html lang="${lingua}"><meta charset="utf-8"><title>Vigila Backup - ${x.sotto}</title><style>${CSS}</style><div class="cop">${ICONA}<div><h1>Vigila Backup <span class="beta">BETA</span></h1><p>${x.sotto} · ${x.v} ${VERSIONE} · by wolmuti</p></div></div>${corpo}</html>`);
-    await pagina.pdf({ path: path.join(uscita, x.pdf), preferCSSPageSize: true, printBackground: true });
+    await pagina.setContent(`<!doctype html><html lang="${lingua}"><meta charset="utf-8"><title>Wolmuti Vigila Backup BETA - ${x.sotto}</title><style>${CSS}</style><div class="cop"><img src="data:image/png;base64,${LOGO}" alt=""><div><h1>Wolmuti Vigila Backup <span class="beta">BETA</span></h1><p>${x.sotto} · ${x.v} ${VERSIONE} · wolmuti.com</p></div></div>${corpo}</html>`);
+    await pagina.pdf({ path: path.join(uscita, `WolmutiVigilaBackup_${VERSIONE}_manual_${lingua}.pdf`), preferCSSPageSize: true, printBackground: true });
     await pagina.close();
-    console.log(x.pdf);
+    console.log(lingua);
   }
   await browser.close();
 })();

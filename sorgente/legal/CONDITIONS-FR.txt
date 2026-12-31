@@ -1,0 +1,53 @@
+WOLMUTI VIGILA BACKUP (BETA)
+LICENCE D'UTILISATION, CONDITIONS DE LA VERSION BÊTA ET EXCLUSION DE RESPONSABILITÉ
+Version des conditions : 2 - décembre 2026
+© 2026 Fly System di Toto Alex – wolmuti
+
+En installant, en lançant ou en utilisant Wolmuti Vigila Backup (le « Logiciel »), vous acceptez ces conditions. Si vous ne les acceptez pas, n'installez pas et n'utilisez pas le Logiciel.
+
+1. TITULAIRE
+Le Logiciel est développé et distribué sous le nom wolmuti par Fly System di Toto Alex, Via Sant'Antonio 26, 35011 Campodarsego (PD), Italie, numéro de TVA IT04244390284 (« wolmuti », « nous »). Contacts : support@wolmuti.com – site : wolmuti.com.
+
+2. LICENCE GRATUITE
+wolmuti vous accorde une licence gratuite, non exclusive, non transférable et révocable pour installer et utiliser le Logiciel, y compris pour votre activité professionnelle ou d'entreprise et pour assister vos clients. Vous ne pouvez pas vendre, louer ou distribuer le Logiciel comme s'il était le vôtre, ni supprimer les références à wolmuti. Tous les droits non expressément accordés restent à wolmuti.
+
+3. VERSION BÊTA
+Le Logiciel est une version BÊTA, c'est-à-dire une version d'essai encore en développement. Il peut contenir des erreurs, fonctionner autrement que prévu, s'arrêter, ne pas lire un mail, mal en interpréter le résultat (par exemple indiquer comme réussie une sauvegarde échouée), ne pas remarquer un mail manquant, ne pas envoyer une alerte ou l'envoyer en retard, et causer la perte des données qu'il conserve.
+
+4. NE VOUS FIEZ PAS UNIQUEMENT AU LOGICIEL
+Le Logiciel lit les mails envoyés par les programmes de sauvegarde : il ne fait pas de sauvegardes, ne vérifie pas que les fichiers sauvegardés sont lisibles et n'essaie pas de les restaurer. « OK » signifie seulement que le mail reçu semble indiquer un résultat positif. Continuez à contrôler les sauvegardes directement dans les programmes qui les exécutent et faites des essais périodiques de restauration. L'absence d'alertes ne prouve pas que les sauvegardes fonctionnent.
+
+5. AUCUNE GARANTIE
+Le Logiciel est fourni gratuitement « tel quel » et « selon disponibilité ». Dans les limites maximales permises par la loi, wolmuti ne donne aucune garantie, expresse ou implicite, notamment de fonctionnement sans erreurs ni interruptions, de reconnaissance correcte des mails, de remise et de ponctualité des alertes, d'adéquation à un usage particulier, de compatibilité avec votre ordinateur, avec les services de messagerie ou avec les programmes de sauvegarde, ou de conformité à des obligations légales ou contractuelles.
+
+6. LIMITATION DE RESPONSABILITÉ
+Dans les limites maximales permises par la loi, wolmuti, ses propriétaires, collaborateurs et fournisseurs ne sont responsables d'aucun dommage, direct ou indirect, résultant de l'installation, de l'utilisation ou de l'impossibilité d'utiliser le Logiciel, notamment à titre d'exemple : sauvegardes échouées, incomplètes ou manquantes non signalées ou signalées en retard ; résultats mal interprétés ; perte ou divulgation de données ; dommages à l'ordinateur, au système d'exploitation ou à d'autres programmes ; coûts de récupération des données ; interruption d'activité, manque à gagner, pénalités envers vos clients, sanctions ou atteinte à l'image. Restent réservés les cas de dol ou de faute lourde et tout autre cas où la responsabilité ne peut être exclue ou limitée par la loi, y compris les droits impératifs reconnus aux consommateurs.
+
+7. RESPONSABILITÉ DE L'UTILISATEUR
+Vous êtes responsable de la configuration (boîtes mail, règles, horaires, canaux d'alerte), du contrôle périodique que le Logiciel est en marche et que les alertes arrivent, de la garde des mots de passe et de la protection de l'ordinateur sur lequel il est installé. Vous ne pouvez connecter que des boîtes mail que vous êtes autorisé à lire. Les mails de sauvegarde peuvent contenir des données de vos clients : vous devez être autorisé à les traiter et respecter les règles sur la protection des données personnelles ; pour ces données, le responsable du traitement ou le sous-traitant, c'est vous, et non wolmuti. Si vous rendez le Logiciel accessible depuis le réseau, vous devez en protéger l'accès.
+
+8. SIGNATURE NUMÉRIQUE DU PROGRAMME
+Dans cette phase bêta, le programme et son installateur ne sont PAS encore signés numériquement avec un certificat reconnu par Microsoft et Apple. C'est pourquoi Windows (SmartScreen) et macOS (Gatekeeper) peuvent afficher un avertissement comme « éditeur inconnu » ou « développeur non identifié » : c'est normal pour les programmes non signés. La signature arrivera avec la version officielle. Téléchargez le Logiciel uniquement depuis wolmuti.com : wolmuti ne répond pas des copies obtenues d'autres sources ou modifiées par des tiers.
+
+9. DONNÉES, STATISTIQUES ET MESSAGES
+a) Les mails lus, l'historique, la configuration et les mots de passe restent sur votre ordinateur : wolmuti ne les reçoit pas et ne peut pas les lire. Les mots de passe sont enregistrés chiffrés, avec une clé conservée sur le même ordinateur ; les mails et l'historique sont enregistrés dans une archive non chiffrée.
+b) À chaque installation ou mise à jour, après l'acceptation de ces conditions, le Logiciel envoie à wolmuti un message anonyme utilisé seulement pour des statistiques internes : nom et version du programme, version précédente, système d'exploitation, architecture du processeur, langue et pays indiqué dans les paramètres régionaux de l'ordinateur. L'adresse IP n'est pas enregistrée et le message ne contient aucun code d'identification. Vous pouvez le désactiver dans Réglages > Statistiques.
+c) Les statistiques d'utilisation quotidiennes (avec un code aléatoire de l'installation) ne sont envoyées que si vous les activez ; vous pouvez les désactiver quand vous voulez : le code est aussi supprimé du serveur.
+d) Le Logiciel vérifie sur le site wolmuti.com si une nouvelle version est disponible, sans envoyer de données personnelles. Il ne se met pas à jour tout seul.
+e) Si vous envoyez un message (« Assistance »), wolmuti reçoit le texte que vous écrivez, le nom et l'e-mail que vous indiquez (facultatifs), la version, le système d'exploitation et la langue et, seulement si vous le choisissez, le journal des erreurs du programme, qui peut contenir des noms de boîtes mail, de serveurs et des adresses, mais pas les mots de passe. Vous pouvez le lire avant l'envoi. Nous utilisons ces données uniquement pour répondre et améliorer le Logiciel. Pour toute information ou suppression : support@wolmuti.com.
+f) Les alertes partent de votre ordinateur par les services que vous configurez (serveur de messagerie, Telegram, Microsoft Teams), aux conditions de leurs fournisseurs respectifs : elles ne passent pas par wolmuti.
+
+10. COMPOSANTS DE TIERS
+Le Logiciel comprend des composants open source (dont Python, OpenSSL, FastAPI, Starlette, Uvicorn, Jinja2, PyYAML et PyCryptodome) distribués sous leurs licences respectives, qui restent valables pour ces composants. La liste complète, avec versions, auteurs et licences, se trouve dans le programme sous Assistance > Licence et conditions de la bêta et dans le fichier THIRD-PARTY.txt. Les noms des programmes de sauvegarde cités appartiennent à leurs titulaires respectifs et ne sont cités que pour indiquer la compatibilité : wolmuti n'est ni liée à eux ni approuvée par eux.
+
+11. MODIFICATIONS, MISES À JOUR ET FIN DE LA VERSION BÊTA
+wolmuti peut modifier, mettre à jour, suspendre ou interrompre le Logiciel ou la version bêta à tout moment et peut mettre à jour ces conditions : les nouvelles conditions vous seront montrées dans le programme et devront être acceptées pour continuer à l'utiliser. Tant que vous ne les acceptez pas, la surveillance des sauvegardes reste arrêtée. Le Logiciel est gratuit : wolmuti n'est pas obligée de fournir une assistance, des corrections ou des mises à jour.
+
+12. GARANTIE CONTRE LES RÉCLAMATIONS DE TIERS
+Vous vous engagez à garantir wolmuti contre les réclamations de tiers résultant de votre utilisation du Logiciel contraire à ces conditions ou à la loi, y compris la lecture de boîtes mail ou le traitement de données de tiers sans autorisation.
+
+13. LOI APPLICABLE ET TRIBUNAL COMPÉTENT
+Ces conditions sont régies par la loi italienne. Tout litige relève du tribunal de Padoue (Padova), Italie, sauf si vous êtes un consommateur : dans ce cas, le tribunal compétent est celui de votre lieu de résidence ou de domicile. Si une clause est invalide, les autres restent valables. En cas de différences entre les langues, le texte italien prévaut.
+
+14. APPROBATION SPÉCIFIQUE
+Aux termes des articles 1341 et 1342 du Code civil italien, l'utilisateur déclare approuver spécifiquement les clauses suivantes : 3 (version bêta), 4 (ne pas se fier uniquement au Logiciel), 5 (aucune garantie), 6 (limitation de responsabilité), 7 (responsabilité de l'utilisateur), 8 (signature numérique), 11 (modifications et fin de la version bêta), 12 (garantie contre les réclamations de tiers), 13 (loi applicable et tribunal compétent).

@@ -18,10 +18,10 @@ if sys.platform == "win32":
     version_file = VSVersionInfo(
         ffi=FixedFileInfo(filevers=quad, prodvers=quad),
         kids=[StringFileInfo([StringTable("040904B0", [
-            StringStruct("CompanyName", "wolmuti"), StringStruct("FileDescription", "Vigila Backup BETA by wolmuti"),
+            StringStruct("CompanyName", "wolmuti"), StringStruct("FileDescription", "Wolmuti Vigila Backup BETA"),
             StringStruct("FileVersion", VERSION), StringStruct("ProductVersion", VERSION),
-            StringStruct("ProductName", "Vigila Backup"), StringStruct("OriginalFilename", "vigila.exe"),
-            StringStruct("LegalCopyright", "© 2026 wolmuti")])]), VarFileInfo([VarStruct("Translation", [1033, 1200])])])
+            StringStruct("ProductName", "Wolmuti Vigila Backup"), StringStruct("OriginalFilename", "vigila.exe"),
+            StringStruct("LegalCopyright", "© 2026 Fly System di Toto Alex – wolmuti")])]), VarFileInfo([VarStruct("Translation", [1033, 1200])])])
 
 a = Analysis(
     [str(ROOT / "pacchetti" / "avvio.py")],
@@ -29,6 +29,7 @@ a = Analysis(
     datas=[
         (str(ROOT / "vigila" / "web" / "templates"), "vigila/web/templates"),
         (str(ROOT / "vigila" / "web" / "static"), "vigila/web/static"),
+        (str(ROOT / "vigila" / "web" / "texts"), "vigila/web/texts"),
         (str(ROOT / "vigila" / "i18n" / "*.json"), "vigila/i18n"),
         (str(ROOT / "legal"), "legal"),
         (str(ROOT / "config.example.yaml"), "."),
@@ -41,11 +42,11 @@ a = Analysis(
 )
 mac = sys.platform == "darwin"
 exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="vigila", console=not mac, upx=False,
-          version=version_file, icon=str(ROOT / "pacchetti" / "icone" / ("icona.icns" if mac else "icona.ico")))
+          target_arch="universal2" if mac else None, version=version_file, icon=str(ROOT / "pacchetti" / "icone" / ("icona.icns" if mac else "icona.ico")))
 coll = COLLECT(exe, a.binaries, a.datas, name="vigila", upx=False)
 if mac:
-    app = BUNDLE(coll, name="Vigila Backup.app", icon=str(ROOT / "pacchetti" / "icone" / "icona.icns"),
+    app = BUNDLE(coll, name="Wolmuti Vigila Backup.app", icon=str(ROOT / "pacchetti" / "icone" / "icona.icns"),
                  bundle_identifier="com.wolmuti.vigilabackup", version=NUMBERS,
-                 info_plist={"CFBundleName": "Vigila Backup", "CFBundleDisplayName": "Vigila Backup",
-                             "NSHumanReadableCopyright": "© 2026 wolmuti", "LSUIElement": True,
+                 info_plist={"CFBundleName": "Vigila Backup", "CFBundleDisplayName": "Wolmuti Vigila Backup",
+                             "NSHumanReadableCopyright": "© 2026 Fly System di Toto Alex – wolmuti", "LSUIElement": True,
                              "LSMinimumSystemVersion": "13.0"})

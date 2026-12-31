@@ -7,18 +7,21 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Iterable
 
-from . import wolmuti
+from . import errors, wolmuti
 from .config import Config, Job
 from .db import Database, from_iso, iso, now_utc
 from .i18n import fmt_when, t
 from .mail.imap_reader import fetch_new
 from .matching import match_job
 from .models import MailMessage, ParseResult, Status
-from .notify import Alert, dispatch
+from .notify import Alert, dispatch, wants
 from .parsers import parse_message
 from .schedule import is_missing, next_deadline
 
 log = logging.getLogger(__name__)
+
+# a mailbox may fail for a moment: the alert starts when it has not been read for this long
+MAILBOX_DELAY = timedelta(minutes=30)
 
 
 @dataclass
@@ -37,12 +40,12 @@ class JobView:
 
 class Engine:
     def __init__(self, config: Config, db: Database,
-                 fetcher: Callable = fetch_new, notifier: Callable = dispatch,
+                 fetcher: Callable = fetch_new, notifier: Callable | None = None,
                  clock: Callable[[], datetime] = now_utc):
         self.config = config
         self.db = db
         self.fetcher = fetcher
-        self.notifier = notifier
+        self.notifier = notifier or (lambda channels, alert: dispatch(channels, alert, self.lang))
         self.clock = clock
         self._lock = threading.Lock()
         self._wake = threading.Event()
@@ -87,9 +90,9 @@ class Engine:
             ))
         return report_id
 
-    def poll_mailboxes(self) -> dict[str, str]:
+    def poll_mailboxes(self) -> dict[str, dict]:
         """Read every mailbox. Returns {mailbox: error} for the ones that failed."""
-        errors: dict[str, str] = {}
+        failed: dict[str, dict] = {}
         for mb in self.config.mailboxes:
             state = self.db.mail_state(mb.name)
             last: dict[str, tuple[int, int]] = {}
@@ -103,11 +106,11 @@ class Engine:
                     last[folder] = (uidvalidity, max(prev[1], uid))
             except Exception as exc:  # noqa: BLE001
                 log.error("mailbox %s: %s", mb.name, exc)
-                errors[mb.name] = str(exc)
+                failed[mb.name] = errors.pack(exc)
             for folder, (uv, uid) in last.items():
                 self.db.save_mail_state(mb.name, folder, uv, uid)
-        self.db.set_meta("mailbox_errors", errors)
-        return errors
+        self.db.set_meta("mailbox_errors", failed)
+        return failed
 
     # ------------------------------------------------------------------ state
     def view(self, job: Job, now: datetime | None = None) -> JobView:
@@ -159,9 +162,10 @@ class Engine:
                      link_label=t(lang, "alert.open"), job_key=job.key)
 
     def _send(self, alert: Alert) -> None:
-        errors = self.notifier(self.config.notifications.channels, alert)
-        self.db.log_event(alert.job_key, alert.kind, alert.title + (" | " + "; ".join(errors) if errors else ""),
-                          self.clock())
+        problems = self.notifier(self.config.notifications.channels, alert)
+        what = alert.title if alert.job_key or not alert.lines else f"{alert.title}: {alert.lines[0]}"
+        heard = any(wants(ch, alert.kind) for ch in self.config.notifications.channels)
+        self.db.log_event(alert.job_key, alert.kind, what, self.clock(), "; ".join(problems) if heard else "-")
 
     def evaluate(self) -> list[Alert]:
         """Compare each job's state with the last one and send the alerts due."""
@@ -213,9 +217,58 @@ class Engine:
                 send(self._alert_for(v, reminder=True))
                 self.db.mark_notified(key, report_id, now)
 
-        sent += self._digest(now)
+        sent += self._mailbox_alerts(now) + self._digest(now) + self._daily_report(now)
         self.db.set_meta("last_check", iso(now))
         return sent
+
+    def _mailbox_alerts(self, now: datetime) -> list[Alert]:
+        """Without mails nobody knows how the backups are: say it, even if no job has a deadline."""
+        failed = self.db.get_meta("mailbox_errors", {}) or {}
+        down = self.db.get_meta("mailbox_down", {}) or {}
+        n, lang, sent = self.config.notifications, self.lang, []
+        names = {m.name for m in self.config.mailboxes}
+        for name in [x for x in down if x not in failed]:
+            if down.pop(name)["notified"] and name in names and n.notify_resolved:
+                sent.append(Alert(kind="mailbox_ok", title=t(lang, "alert.mailbox_ok.title"),
+                                  lines=[name, t(lang, "alert.mailbox_ok.body")]))
+        for name, error in failed.items():
+            d = down.setdefault(name, {"since": iso(now), "notified": None})
+            last = from_iso(d["notified"])
+            if last is None:
+                due = now - from_iso(d["since"]) >= MAILBOX_DELAY
+            else:
+                due = n.remind_every_hours > 0 and now - last >= timedelta(hours=n.remind_every_hours)
+            if due:
+                d["notified"] = iso(now)
+                sent.append(Alert(kind="mailbox", title=t(lang, "alert.mailbox.title"), lines=[
+                    name, errors.explain(lang, error),
+                    t(lang, "alert.mailbox.body", when=fmt_when(lang, from_iso(d["since"]), self.config.timezone, now))]))
+        self.db.set_meta("mailbox_down", down)
+        for a in sent:
+            a.link, a.link_label = self._link(), t(lang, "alert.open")
+            self._send(a)
+        return sent
+
+    def _daily_report(self, now: datetime) -> list[Alert]:
+        """Sent also when everything is fine: if it does not arrive, the program is not working."""
+        at = self.config.notifications.daily_report_time
+        local = now.astimezone(self.config.timezone)
+        today = local.date().isoformat()
+        if at is None or local.time() < at or self.db.get_meta("last_report") == today:
+            return []
+        self.db.set_meta("last_report", today)
+        views = sorted(self.views(), key=lambda v: (-v.status.severity, v.job.client.lower(), v.job.name.lower()))
+        if not views:
+            return []
+        counts = [f"{t(self.lang, 'status.' + s.value)}: {sum(v.status == s for v in views)}"
+                  for s in (Status.FAILED, Status.MISSING, Status.WARNING, Status.OK, Status.UNKNOWN)
+                  if any(v.status == s for v in views)]
+        lines = [" · ".join(counts)]
+        lines += [f"{t(self.lang, 'status.' + v.status.value)}: {v.job.client} · {v.job.name}" for v in views]
+        a = Alert(kind="report", title=t(self.lang, "alert.report.title", n=len(views)), lines=lines,
+                  link=self._link(), link_label=t(self.lang, "alert.open"))
+        self._send(a)
+        return [a]
 
     def _digest(self, now: datetime) -> list[Alert]:
         dt = self.config.notifications.warning_digest_time

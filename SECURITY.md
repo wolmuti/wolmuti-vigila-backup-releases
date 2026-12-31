@@ -1,0 +1,7 @@
+# Sicurezza · Security
+
+- **Italiano** · Hai trovato una vulnerabilità? Scrivi in privato a support@wolmuti.com con oggetto «Sicurezza Wolmuti Vigila Backup»: descrivi il problema, la versione e come riprodurlo. Non aprire una segnalazione pubblica e non allegare password o mail di persone vere.
+- **English** · Found a vulnerability? Write privately to support@wolmuti.com with the subject “Wolmuti Vigila Backup security”: describe the problem, the version and how to reproduce it. Do not open a public issue and do not attach passwords or mails of real people.
+- **Français** · Vous avez trouvé une vulnérabilité ? Écrivez en privé à support@wolmuti.com avec l'objet « Sécurité Wolmuti Vigila Backup » : décrivez le problème, la version et comment le reproduire. N'ouvrez pas de signalement public et ne joignez ni mots de passe ni e-mails de vraies personnes.
+- **Português** · Encontrou uma vulnerabilidade? Escreva em privado para support@wolmuti.com com o assunto «Segurança Wolmuti Vigila Backup»: descreva o problema, a versão e como o reproduzir. Não abra uma comunicação pública e não anexe palavras-passe nem emails de pessoas reais.
+- **Español** · ¿Has encontrado una vulnerabilidad? Escribe en privado a support@wolmuti.com con el asunto «Seguridad Wolmuti Vigila Backup»: describe el problema, la versión y cómo reproducirlo. No abras un aviso público y no adjuntes contraseñas ni correos de personas reales.

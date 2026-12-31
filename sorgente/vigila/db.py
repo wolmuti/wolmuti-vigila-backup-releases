@@ -9,6 +9,8 @@ from pathlib import Path
 
 from .models import MailMessage, ParseResult, Status
 
+# Increase it when the format changes: the archive is copied before it is touched.
+SCHEMA_VERSION = 1
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS mail_state (
     mailbox TEXT NOT NULL,
@@ -50,7 +52,8 @@ CREATE TABLE IF NOT EXISTS events (
     ts TEXT NOT NULL,
     job_key TEXT,
     kind TEXT NOT NULL,
-    message TEXT NOT NULL
+    message TEXT NOT NULL,
+    delivery TEXT  -- '' sent, '-' shown only in the program, otherwise what went wrong; NULL not known
 );
 CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
@@ -80,7 +83,25 @@ class Database:
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
-        self.conn.executescript(SCHEMA)
+        version = self.conn.execute("PRAGMA user_version").fetchone()[0]
+        if version < SCHEMA_VERSION:
+            if self.conn.execute("SELECT 1 FROM sqlite_master WHERE name='reports'").fetchone():
+                self._copy(version)
+            self.conn.executescript(SCHEMA)
+            if "delivery" not in [c[1] for c in self.conn.execute("PRAGMA table_info(events)")]:
+                self.conn.execute("ALTER TABLE events ADD COLUMN delivery TEXT")
+            self.conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+            self.conn.commit()
+
+    def _copy(self, version: int) -> None:
+        path = Path(f"{self.path}.v{version}.bak")
+        path.unlink(missing_ok=True)
+        path.touch(mode=0o600)
+        copy = sqlite3.connect(path)
+        try:
+            self.conn.backup(copy)
+        finally:
+            copy.close()
 
     # -- generic helpers -------------------------------------------------
     def _exec(self, sql: str, params=()) -> sqlite3.Cursor:
@@ -195,10 +216,15 @@ class Database:
         self._exec("UPDATE job_state SET muted_until=? WHERE job_key=?", (iso(until), job_key))
 
     # -- events ----------------------------------------------------------
-    def log_event(self, job_key: str | None, kind: str, message: str, when: datetime | None = None) -> None:
-        self._exec("INSERT INTO events(ts,job_key,kind,message) VALUES(?,?,?,?)", (iso(when or now_utc()), job_key, kind, message))
+    def log_event(self, job_key: str | None, kind: str, message: str, when: datetime | None = None,
+                  delivery: str | None = None) -> None:
+        self._exec("INSERT INTO events(ts,job_key,kind,message,delivery) VALUES(?,?,?,?,?)",
+                   (iso(when or now_utc()), job_key, kind, message, delivery))
 
     def events(self, limit: int = 100, job_key: str | None = None) -> list[sqlite3.Row]:
         if job_key:
             return self._all("SELECT * FROM events WHERE job_key=? ORDER BY id DESC LIMIT ?", (job_key, limit))
         return self._all("SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,))
+
+    def all_reports(self) -> list[sqlite3.Row]:
+        return self._all("SELECT * FROM reports ORDER BY received_at")

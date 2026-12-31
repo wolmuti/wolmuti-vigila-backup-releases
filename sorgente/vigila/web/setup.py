@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import copy
 import re
-from urllib.parse import quote
 from zoneinfo import available_timezones
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from .. import errors
 from ..config import DAY_NAMES, ConfigError, _as_list, _parse_days, slugify
 from ..engine import Engine
 from ..i18n import LANGUAGES, t
@@ -137,17 +137,14 @@ def job_values(client: str, job: dict) -> dict:
             "enabled": job.get("enabled", True)}
 
 
-def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, lang_of) -> None:
+def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, lang_of, done) -> None:
     def error_text(request: Request, exc: Exception) -> str:
         lang = lang_of(request)
         if isinstance(exc, FormError):
             return t(lang, exc.key, **exc.kwargs)
         if str(exc).startswith(("duplicate", "mailboxes: names")):
             return t(lang, "form.duplicate")
-        return str(exc)
-
-    def done(request: Request, key: str = "form.saved", to: str = "/settings", ok: bool = True, **kw):
-        return RedirectResponse(f"{to}?ok={int(ok)}&message={quote(t(lang_of(request), key, **kw))}", status_code=303)
+        return t(lang, "error.config", detail=exc)
 
     def item(items: list, index: str) -> dict:
         if index == "new":
@@ -220,9 +217,10 @@ def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, l
             try:
                 test_connection(mb)
             except (ImapError, OSError, ValueError) as exc:
-                return done(request, "mailbox.saved_failed", ok=False, name=mb.name, error=exc)
+                return done(request, "mailbox.saved_failed", ok=False, name=mb.name,
+                            error=errors.explain(lang_of(request), exc))
             return done(request, "mailbox.saved_ok", name=mb.name)
-        return done(request)
+        return done(request, "form.saved")
 
     # -- general ----------------------------------------------------------------
     @app.get("/general", response_class=HTMLResponse)
@@ -231,6 +229,7 @@ def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, l
         return general_page(request, {
             "language": cfg.language, "timezone": cfg.timezone.key, "poll": cfg.poll_interval_minutes,
             "remind": n.remind_every_hours, "resolved": n.notify_resolved, "unmatched": n.notify_unmatched_failures,
+            "report": n.daily_report_time.strftime("%H:%M") if n.daily_report_time else "",
             "digest": n.warning_digest_time.strftime("%H:%M") if n.warning_digest_time else ""})
 
     def general_page(request: Request, values: dict, error=None):
@@ -242,8 +241,8 @@ def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, l
         def change(raw: dict) -> None:
             if text(form, "language") not in LANGUAGES or text(form, "timezone") not in available_timezones():
                 raise FormError("form.required")
-            digest = text(form, "digest")
-            if digest and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", digest):
+            digest, report = text(form, "digest"), text(form, "report")
+            if not all(re.fullmatch(r"(([01]\d|2[0-3]):[0-5]\d)?", x) for x in (digest, report)):
                 raise FormError("form.time")
             raw["language"], raw["timezone"] = text(form, "language"), text(form, "timezone")
             raw["poll_interval_minutes"] = number(form, "poll", 1, 1440, 5)
@@ -253,12 +252,13 @@ def add_setup_routes(app: FastAPI, engine: Engine, store: ConfigStore, render, l
             n["notify_resolved"] = bool(form.get("resolved"))
             n["notify_unmatched_failures"] = bool(form.get("unmatched"))
             put(n, "warning_digest_time", digest)
+            put(n, "daily_report_time", report)
 
         try:
             engine.reload(store.update(change))
         except (FormError, ConfigError) as exc:
             return general_page(request, dict(form), error_text(request, exc))
-        return done(request)
+        return done(request, "form.saved")
 
     # -- jobs ---------------------------------------------------------------------
     def job_page(request: Request, key: str, values: dict, error=None):

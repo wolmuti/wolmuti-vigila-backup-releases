@@ -29,14 +29,16 @@ def client():
 
 def test_pages_italian_and_english():
     c, _ = client()
+    c.cookies.set("lang", "it")
     r = c.get("/")
     assert r.status_code == 200 and "Richiedono attenzione" in r.text and "repository full" in r.text
     r = c.get("/lang/en?next=/", follow_redirects=True)
     assert "Needs attention" in r.text
-    for path in ("/jobs", "/jobs/studio-rossi/server", "/unmatched", "/settings"):
+    for path in ("/jobs", "/jobs/studio-rossi/server", "/unmatched", "/settings", "/log", "/guide", "/guide/manual", "/guide/news"):
         assert c.get(path).status_code == 200, path
     assert "who@x.example" in c.get("/unmatched").text
-    assert c.get("/jobs/nope/nope").status_code == 404
+    missing = c.get("/jobs/nope/nope")
+    assert missing.status_code == 404 and "Your data are safe" in missing.text
 
 
 def test_actions():

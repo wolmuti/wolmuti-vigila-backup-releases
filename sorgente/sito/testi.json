@@ -1,0 +1,252 @@
+{
+ "it": {
+  "slug": "wolmuti-vigila-backup",
+  "descrizione": "Legge la casella dove arrivano le mail dei backup dei tuoi clienti e ti avvisa se un backup è fallito, se ha bisogno di attenzione o se la mail non è arrivata. Riconosce le mail di Veeam, Acronis, Synology, Proxmox, Duplicati e Windows Server Backup, e quelle degli altri programmi dalle parole. Gli avvisi arrivano per email, Telegram o Microsoft Teams, con promemoria finché il problema resta. La posta si legge soltanto: nessuna mail viene cancellata o spostata, e tutto resta sul tuo computer. In italiano, inglese, francese, portoghese e spagnolo. Fino alla versione 0.2.0-beta.1 si chiamava Vigila Backup.",
+  "meta": "Ti avvisa se il backup di un cliente è fallito o se la sua mail non è arrivata. Gratis per Windows, Mac e Linux.",
+  "fatti": [
+   [
+    "Funziona su",
+    "Windows 10, 11 e Server 2019 o successivi, macOS 13 o successivo, Linux. Processori Intel, AMD e ARM a 64 bit"
+   ],
+   [
+    "Lingue",
+    "Italiano, inglese, francese, portoghese e spagnolo"
+   ],
+   [
+    "Che cosa non fa",
+    "Non esegue i backup e non prova a ripristinarli, non legge ancora le caselle Microsoft 365, non avvisa se il suo computer è spento"
+   ]
+  ],
+  "video": [
+   "Video in arrivo",
+   "Qui troverai la presentazione di Wolmuti Vigila Backup"
+  ],
+  "novita": "Novità",
+  "schermate": [
+   "Schermate",
+   "Che cosa ha bisogno di te, in alto",
+   "Tutti i clienti con gli ultimi 14 esiti",
+   "Il dettaglio di un backup, con la mail originale"
+  ],
+  "demo": [
+   "Prova la demo",
+   "È il programma vero con clienti inventati: puoi premere tutto, nulla viene salvato né inviato."
+  ],
+  "marchi": "I nomi di altri prodotti sono citati solo per indicare la compatibilità e appartengono ai rispettivi titolari. Wolmuti non è collegata a loro né approvata da loro.",
+  "sicurezza": [
+   "Licenza e condizioni",
+   "Impronte SHA-256",
+   "Componenti di altri autori",
+   "Segnalare un problema di sicurezza"
+  ],
+  "installer": "programma da installare",
+  "portatile": "portatile, si avvia senza installare",
+  "x64": "processore Intel o AMD",
+  "arm64": "processore ARM",
+  "manuale": "Manuale in italiano (PDF)",
+  "scheda": [
+   "Backup · Tecnici",
+   "Legge le mail dei backup dei clienti e ti avvisa se uno è fallito o se la mail non è arrivata."
+  ]
+ },
+ "en": {
+  "slug": "wolmuti-vigila-backup-en",
+  "descrizione": "Reads the mailbox that receives your customers' backup mails and alerts you when a backup failed, needs attention or its mail did not arrive. It recognizes mails from Veeam, Acronis, Synology, Proxmox, Duplicati and Windows Server Backup, and those from other programs by their words. Alerts arrive by email, Telegram or Microsoft Teams, with reminders while the problem remains. Mail is only read: nothing is deleted or moved, and everything stays on your computer. In Italian, English, French, Portuguese and Spanish. Up to version 0.2.0-beta.1 it was called Vigila Backup.",
+  "meta": "Alerts you when a customer's backup failed or its mail did not arrive. Free for Windows, Mac and Linux.",
+  "fatti": [
+   [
+    "Works on",
+    "Windows 10, 11 and Server 2019 or later, macOS 13 or later, Linux. 64-bit Intel, AMD and ARM processors"
+   ],
+   [
+    "Languages",
+    "Italian, English, French, Portuguese and Spanish"
+   ],
+   [
+    "What it does not do",
+    "It does not make backups or try to restore them, does not read Microsoft 365 mailboxes yet, and cannot alert you if its computer is off"
+   ]
+  ],
+  "video": [
+   "Video coming soon",
+   "Here you will find the presentation of Wolmuti Vigila Backup"
+  ],
+  "novita": "What's new",
+  "schermate": [
+   "Screenshots",
+   "What needs you, at the top",
+   "Every customer with the last 14 results",
+   "The details of a backup, with the original mail"
+  ],
+  "demo": [
+   "Try the demo",
+   "It is the real program with invented customers: you can press everything, nothing is saved or sent."
+  ],
+  "marchi": "The names of other products are mentioned only to indicate compatibility and belong to their respective owners. Wolmuti is not affiliated with them or endorsed by them.",
+  "sicurezza": [
+   "Licence and terms",
+   "SHA-256 checksums",
+   "Components by other authors",
+   "Reporting a security problem"
+  ],
+  "installer": "installer",
+  "portatile": "portable, runs without installing",
+  "x64": "Intel or AMD processor",
+  "arm64": "ARM processor",
+  "manuale": "Manual in English (PDF)",
+  "scheda": [
+   "Backup · Technicians",
+   "Reads your customers' backup mails and alerts you when one failed or its mail did not arrive."
+  ]
+ },
+ "fr": {
+  "slug": "wolmuti-vigila-backup-fr",
+  "descrizione": "Lit la boîte qui reçoit les e-mails de sauvegarde de vos clients et vous prévient si une sauvegarde a échoué, demande votre attention ou si son e-mail n'est pas arrivé. Il reconnaît les e-mails de Veeam, Acronis, Synology, Proxmox, Duplicati et Windows Server Backup, et ceux des autres programmes grâce aux mots. Les alertes arrivent par e-mail, Telegram ou Microsoft Teams, avec des rappels tant que le problème demeure. Les e-mails sont seulement lus : rien n'est supprimé ni déplacé, et tout reste sur votre ordinateur. En italien, anglais, français, portugais et espagnol. Jusqu'à la version 0.2.0-beta.1, il s'appelait Vigila Backup.",
+  "meta": "Vous prévient si la sauvegarde d'un client a échoué ou si son e-mail n'est pas arrivé. Gratuit pour Windows, Mac et Linux.",
+  "fatti": [
+   [
+    "Fonctionne sur",
+    "Windows 10, 11 et Server 2019 ou ultérieurs, macOS 13 ou ultérieur, Linux. Processeurs Intel, AMD et ARM 64 bits"
+   ],
+   [
+    "Langues",
+    "Italien, anglais, français, portugais et espagnol"
+   ],
+   [
+    "Ce qu'il ne fait pas",
+    "Il ne fait pas de sauvegardes et n'essaie pas de les restaurer, ne lit pas encore les boîtes Microsoft 365 et ne prévient pas si son ordinateur est éteint"
+   ]
+  ],
+  "video": [
+   "Vidéo à venir",
+   "Vous trouverez ici la présentation de Wolmuti Vigila Backup"
+  ],
+  "novita": "Nouveautés",
+  "schermate": [
+   "Captures d'écran",
+   "Ce qui a besoin de vous, en haut",
+   "Tous les clients avec les 14 derniers résultats",
+   "Le détail d'une sauvegarde, avec l'e-mail original"
+  ],
+  "demo": [
+   "Essayer la démo",
+   "C'est le vrai programme avec des clients inventés : vous pouvez tout essayer, rien n'est enregistré ni envoyé."
+  ],
+  "marchi": "Les noms d'autres produits ne sont cités que pour indiquer la compatibilité et appartiennent à leurs titulaires respectifs. Wolmuti n'est ni liée à eux ni approuvée par eux.",
+  "sicurezza": [
+   "Licence et conditions",
+   "Empreintes SHA-256",
+   "Composants d'autres auteurs",
+   "Signaler un problème de sécurité"
+  ],
+  "installer": "programme à installer",
+  "portatile": "portable, sans installation",
+  "x64": "processeur Intel ou AMD",
+  "arm64": "processeur ARM",
+  "manuale": "Manuel en français (PDF)",
+  "scheda": [
+   "Sauvegarde · Techniciens",
+   "Lit les e-mails de sauvegarde des clients et vous prévient si l'une a échoué ou si l'e-mail n'est pas arrivé."
+  ]
+ },
+ "pt": {
+  "slug": "wolmuti-vigila-backup-pt",
+  "descrizione": "Lê a caixa onde chegam os emails das cópias de segurança dos seus clientes e avisa-o se uma cópia falhou, se precisa de atenção ou se o email não chegou. Reconhece os emails de Veeam, Acronis, Synology, Proxmox, Duplicati e Windows Server Backup, e os dos outros programas pelas palavras. Os avisos chegam por email, Telegram ou Microsoft Teams, com lembretes enquanto o problema se mantiver. O correio só é lido: nada é apagado nem movido, e tudo fica no seu computador. Em italiano, inglês, francês, português e espanhol. Até à versão 0.2.0-beta.1 chamava-se Vigila Backup.",
+  "meta": "Avisa-o se a cópia de um cliente falhou ou se o email não chegou. Grátis para Windows, Mac e Linux.",
+  "fatti": [
+   [
+    "Funciona em",
+    "Windows 10, 11 e Server 2019 ou posteriores, macOS 13 ou posterior, Linux. Processadores Intel, AMD e ARM de 64 bits"
+   ],
+   [
+    "Línguas",
+    "Italiano, inglês, francês, português e espanhol"
+   ],
+   [
+    "O que não faz",
+    "Não faz cópias nem tenta restaurá-las, ainda não lê caixas Microsoft 365 e não avisa se o computador onde está se desligar"
+   ]
+  ],
+  "video": [
+   "Vídeo em breve",
+   "Aqui encontrará a apresentação do Wolmuti Vigila Backup"
+  ],
+  "novita": "Novidades",
+  "schermate": [
+   "Imagens",
+   "O que precisa de si, em cima",
+   "Todos os clientes com os últimos 14 resultados",
+   "O detalhe de uma cópia, com o email original"
+  ],
+  "demo": [
+   "Experimentar a demo",
+   "É o programa verdadeiro com clientes inventados: pode carregar em tudo, nada é guardado nem enviado."
+  ],
+  "marchi": "Os nomes de outros produtos são citados apenas para indicar a compatibilidade e pertencem aos respetivos titulares. A Wolmuti não está ligada a eles nem é aprovada por eles.",
+  "sicurezza": [
+   "Licença e condições",
+   "Impressões SHA-256",
+   "Componentes de outros autores",
+   "Comunicar um problema de segurança"
+  ],
+  "installer": "programa para instalar",
+  "portatile": "portátil, sem instalar",
+  "x64": "processador Intel ou AMD",
+  "arm64": "processador ARM",
+  "manuale": "Manual em português (PDF)",
+  "scheda": [
+   "Backup · Técnicos",
+   "Lê os emails das cópias dos clientes e avisa-o se uma falhou ou se o email não chegou."
+  ]
+ },
+ "es": {
+  "slug": "wolmuti-vigila-backup-es",
+  "descrizione": "Lee el buzón donde llegan los correos de las copias de seguridad de tus clientes y te avisa si una copia ha fallado, si necesita atención o si el correo no ha llegado. Reconoce los correos de Veeam, Acronis, Synology, Proxmox, Duplicati y Windows Server Backup, y los de otros programas por las palabras. Los avisos llegan por correo, Telegram o Microsoft Teams, con recordatorios mientras el problema siga. El correo solo se lee: no se borra ni se mueve nada, y todo se queda en tu ordenador. En italiano, inglés, francés, portugués y español. Hasta la versión 0.2.0-beta.1 se llamaba Vigila Backup.",
+  "meta": "Te avisa si la copia de un cliente ha fallado o si su correo no ha llegado. Gratis para Windows, Mac y Linux.",
+  "fatti": [
+   [
+    "Funciona en",
+    "Windows 10, 11 y Server 2019 o posteriores, macOS 13 o posterior, Linux. Procesadores Intel, AMD y ARM de 64 bits"
+   ],
+   [
+    "Idiomas",
+    "Italiano, inglés, francés, portugués y español"
+   ],
+   [
+    "Qué no hace",
+    "No hace copias ni intenta restaurarlas, todavía no lee buzones de Microsoft 365 y no avisa si su ordenador está apagado"
+   ]
+  ],
+  "video": [
+   "Vídeo en camino",
+   "Aquí encontrarás la presentación de Wolmuti Vigila Backup"
+  ],
+  "novita": "Novedades",
+  "schermate": [
+   "Capturas",
+   "Lo que te necesita, arriba",
+   "Todos los clientes con los últimos 14 resultados",
+   "El detalle de una copia, con el correo original"
+  ],
+  "demo": [
+   "Probar la demo",
+   "Es el programa real con clientes inventados: puedes pulsarlo todo, no se guarda ni se envía nada."
+  ],
+  "marchi": "Los nombres de otros productos se citan solo para indicar la compatibilidad y pertenecen a sus respectivos titulares. Wolmuti no está vinculada a ellos ni aprobada por ellos.",
+  "sicurezza": [
+   "Licencia y condiciones",
+   "Huellas SHA-256",
+   "Componentes de otros autores",
+   "Comunicar un problema de seguridad"
+  ],
+  "installer": "programa para instalar",
+  "portatile": "portátil, sin instalar",
+  "x64": "procesador Intel o AMD",
+  "arm64": "procesador ARM",
+  "manuale": "Manual en español (PDF)",
+  "scheda": [
+   "Backup · Técnicos",
+   "Lee los correos de las copias de los clientes y te avisa si una ha fallado o si el correo no ha llegado."
+  ]
+ }
+}

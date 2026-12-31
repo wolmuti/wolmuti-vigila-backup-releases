@@ -5,6 +5,7 @@ UID seen for every mailbox/folder, so each mail is processed once.
 """
 from __future__ import annotations
 
+import base64
 import imaplib
 import logging
 import re
@@ -22,7 +23,9 @@ BATCH = 50
 
 
 class ImapError(RuntimeError):
-    pass
+    def __init__(self, text: str, kind: str | None = None):
+        super().__init__(text)
+        self.kind = kind
 
 
 def _connect(mb: Mailbox) -> imaplib.IMAP4:
@@ -39,8 +42,19 @@ def _connect(mb: Mailbox) -> imaplib.IMAP4:
         raise ImapError(str(exc)) from exc
 
 
+def _utf7(folder: str) -> str:
+    """Folder names with accents travel in the modified UTF-7 of RFC 3501."""
+    if not folder.isascii():
+        folder = folder.replace("&", "&-")
+
+    def encode(m: re.Match) -> str:
+        code = base64.b64encode(m[0].encode("utf-16-be")).decode().rstrip("=")
+        return f"&{code.replace('/', ',')}-"
+    return re.sub(r"[^\x20-\x7e]+", encode, folder)
+
+
 def _quote(folder: str) -> str:
-    return '"' + folder.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return '"' + _utf7(folder).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
 def fetch_new(mb: Mailbox, state: dict[str, tuple[int, int]]) -> Iterator[tuple[str, int, int, MailMessage]]:
@@ -51,11 +65,13 @@ def fetch_new(mb: Mailbox, state: dict[str, tuple[int, int]]) -> Iterator[tuple[
     `initial_days` days are read.
     """
     conn = _connect(mb)
+    closed = []
     try:
         for folder in mb.folders:
             typ, _ = conn.select(_quote(folder), readonly=True)
             if typ != "OK":
                 log.warning("%s: cannot open folder %s", mb.name, folder)
+                closed.append(folder)
                 continue
             typ, data = conn.response("UIDVALIDITY")
             uidvalidity = int(data[0]) if data and data[0] else 0
@@ -92,6 +108,8 @@ def fetch_new(mb: Mailbox, state: dict[str, tuple[int, int]]) -> Iterator[tuple[
                         log.exception("%s: cannot parse UID %s", mb.name, uid)
                         continue
                     yield folder, uidvalidity, uid, msg
+        if closed:  # the others have been read: now say that something is missing
+            raise ImapError(", ".join(closed), "folder")
     finally:
         try:
             conn.logout()
@@ -100,9 +118,12 @@ def fetch_new(mb: Mailbox, state: dict[str, tuple[int, int]]) -> Iterator[tuple[
 
 
 def test_connection(mb: Mailbox) -> list[str]:
-    """Log in and return the folder list. Raises ImapError on failure."""
+    """Log in, open the folders to read and return the folder list. Raises ImapError on failure."""
     conn = _connect(mb)
     try:
+        closed = [f for f in mb.folders if conn.select(_quote(f), readonly=True)[0] != "OK"]
+        if closed:
+            raise ImapError(", ".join(closed), "folder")
         typ, data = conn.list()
         folders = []
         for line in data or []:

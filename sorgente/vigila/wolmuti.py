@@ -6,13 +6,11 @@ and passwords are never part of the statistics.
 from __future__ import annotations
 
 import json
-import locale
 import logging
 import os
 import platform
 import re
 import secrets
-import subprocess
 import sys
 import threading
 import urllib.parse
@@ -22,6 +20,7 @@ from pathlib import Path
 
 from . import __version__
 from .db import Database, from_iso, iso, now_utc
+from .i18n import system_locale
 from .net import tls_context
 
 log = logging.getLogger(__name__)
@@ -29,7 +28,7 @@ log = logging.getLogger(__name__)
 APP = "vigila-backup"
 API = os.environ.get("VIGILA_WOLMUTI_API", "https://wolmuti.com/wp-json/wolmuti/v1")
 EMAIL = "support@wolmuti.com"
-TERMS_VERSION = 1
+TERMS_VERSION = 2
 # time to turn the message off in Settings after accepting the terms
 FIRST_MESSAGE_DELAY = timedelta(minutes=10)
 _lock = threading.Lock()
@@ -81,26 +80,7 @@ def arch() -> str:
 
 def country() -> str:
     """Country from the computer's regional settings, never from the IP address."""
-    value = ""
-    try:
-        if sys.platform == "win32":
-            import ctypes
-            buf = ctypes.create_unicode_buffer(85)
-            ctypes.windll.kernel32.GetSystemDefaultLocaleName(buf, 85)
-            value = buf.value
-        elif sys.platform == "darwin":
-            value = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLocale"], capture_output=True,
-                                   text=True, timeout=5).stdout
-        else:
-            value = os.environ.get("LC_ALL") or os.environ.get("LANG") or ""
-            for path in ("/etc/locale.conf", "/etc/default/locale"):
-                if value in ("", "C", "POSIX", "C.UTF-8") and Path(path).is_file():
-                    m = re.search(r'^LANG="?([^"\n]+)', Path(path).read_text(), re.M)
-                    value = m.group(1) if m else ""
-            value = value or (locale.getlocale()[0] or "")
-    except Exception:  # noqa: BLE001 - only a statistic
-        log.debug("country not available", exc_info=True)
-    m = re.match(r"[A-Za-z]{2,3}[-_]([A-Za-z]{2})\b", value.strip())
+    m = re.match(r"[A-Za-z]{2,3}[-_]([A-Za-z]{2})\b", system_locale())
     return m.group(1).upper() if m else ""
 
 
@@ -110,7 +90,7 @@ def _call(method: str, path: str, payload: dict | None = None, timeout: int = 20
                                  data=json.dumps(payload).encode() if payload is not None else None,
                                  headers={"Content-Type": "application/json",
                                           "User-Agent": f"VigilaBackup/{__version__}"})
-    with urllib.request.urlopen(req, timeout=timeout, context=tls_context()) as resp:  # noqa: S310
+    with urllib.request.urlopen(req, timeout=timeout, context=tls_context()) as resp:  # nosec B310 - fixed address
         text = resp.read(1_000_000).decode("utf-8", "replace")
     try:
         return json.loads(text)
@@ -173,7 +153,7 @@ def tick(db: Database, lang: str, now: datetime | None = None) -> None:
                 "paese": country()})):
             _change(db, last_ping=today)
     for old in s["to_delete"]:
-        if attempt(lambda: _call("DELETE", "/ping?" + urllib.parse.urlencode({"id": old}))):
+        if attempt(lambda old=old: _call("DELETE", "/ping?" + urllib.parse.urlencode({"id": old}))):
             _change(db, to_delete=[x for x in state(db)["to_delete"] if x != old])
     if s["last_update_check"] != today:
         _change(db, last_update_check=today)
@@ -207,7 +187,7 @@ def compose(kind: str, message: str, name: str, email: str, lang: str, log_text:
         text += f"\n\n----- LOG -----\n{log_text}"
     return {"app": APP, "versione": __version__, "os": os_name(), "arch": arch(), "lingua": lang, "tipo": kind,
             "nome": name, "email": email, "messaggio": message.strip(),
-            "oggetto": f"[Vigila Backup {__version__} BETA] {kind}", "testo": text}
+            "oggetto": f"[Wolmuti Vigila Backup {__version__} BETA] {kind}", "testo": text}
 
 
 def send_report(report: dict) -> int:

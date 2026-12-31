@@ -5,13 +5,14 @@
 {% if error %}<div class="notice">{{ error }}</div>{% endif %}
 <form method="post" class="card pad form">
   <label class="field"><span>{{ _('general.language') }}</span><select name="language">
-    <option value="it"{{ ' selected' if v.language == 'it' }}>Italiano</option><option value="en"{{ ' selected' if v.language == 'en' }}>English</option></select></label>
+    {% for code, label in languages.items() %}<option value="{{ code }}"{{ ' selected' if v.language == code }}>{{ label }}</option>{% endfor %}</select></label>
   <label class="field"><span>{{ _('general.timezone') }}</span><select name="timezone">
     {% if v.timezone not in zones %}<option selected>{{ v.timezone }}</option>{% endif %}
     {% for z in zones %}<option{{ ' selected' if v.timezone == z }}>{{ z }}</option>{% endfor %}</select></label>
   {{ field('poll', _('general.poll'), v.poll, 'number') }}
   {{ field('remind', _('general.remind'), v.remind, 'number', _('general.remind_hint')) }}
   {{ field('digest', _('general.digest'), v.digest, 'time', _('general.digest_hint')) }}
+  {{ field('report', _('general.report'), v.report, 'time', _('general.report_hint')) }}
   <div class="wide stack">
     {{ check('resolved', _('general.resolved'), v.resolved) }}
     {{ check('unmatched', _('general.unmatched'), v.unmatched) }}

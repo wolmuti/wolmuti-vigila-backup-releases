@@ -2,9 +2,10 @@
 {% block title %}{{ _('clients.title') }}{% endblock %}
 {% block content %}
 <div class="head"><h1>{{ _('clients.title') }}</h1>{% if editable %}<a class="btn primary" href="/edit-job">{{ _('jobform.add') }}</a>{% endif %}</div>
+{% if groups %}<div><input class="search" type="search" id="search" aria-label="{{ _('clients.search') }}" placeholder="{{ _('clients.search') }}"></div><div class="card empty" id="no-match" role="status" hidden>{{ _('clients.no_match') }}</div>{% endif %}
 {% if not groups %}<div class="card empty">{{ _('clients.empty') }}</div>{% endif %}
 {% for client, items in groups %}
-<section class="section">
+<section class="section" data-client="{{ client }}">
   <h2>{{ client }} <span class="count">· {{ items|length }}</span></h2>
   <div class="card">
     {% for v in items %}

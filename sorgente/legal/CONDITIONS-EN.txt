@@ -1,11 +1,12 @@
-VIGILA BACKUP (BETA) by wolmuti
+WOLMUTI VIGILA BACKUP (BETA)
 END USER LICENSE, BETA TERMS AND DISCLAIMER OF LIABILITY
-Terms version: 1 - December 2026
+Terms version: 2 - December 2026
+© 2026 Fly System di Toto Alex – wolmuti
 
-By installing, launching or using Vigila Backup (the "Software") you accept these terms. If you do not accept them, do not install or use the Software.
+By installing, launching or using Wolmuti Vigila Backup (the "Software") you accept these terms. If you do not accept them, do not install or use the Software.
 
 1. OWNER
-The Software is developed and distributed by wolmuti ("wolmuti", "we"). Contact: support@wolmuti.com - website: wolmuti.com.
+The Software is developed and distributed under the name wolmuti by Fly System di Toto Alex, Via Sant'Antonio 26, 35011 Campodarsego (PD), Italy, VAT number IT04244390284 ("wolmuti", "we"). Contact: support@wolmuti.com – website: wolmuti.com.
 
 2. FREE LICENSE
 wolmuti grants you a free, non-exclusive, non-transferable and revocable license to install and use the Software, including for your professional or business activity and to assist your customers. You may not sell, rent or distribute the Software as your own product, nor remove the references to wolmuti. All rights not expressly granted remain with wolmuti.
@@ -37,7 +38,7 @@ e) If you send a report ("Support"), wolmuti receives the text you write, the na
 f) Alerts are sent from your computer through the services you configure (mail server, Telegram, Microsoft Teams), under the terms of their respective providers: they do not pass through wolmuti.
 
 10. THIRD-PARTY COMPONENTS
-The Software includes open source components (including Python, FastAPI, Starlette, Uvicorn, Jinja2, PyYAML, cryptography and OpenSSL) distributed under their respective licenses, which remain valid for those components. The full list with the texts is in the program, under Settings > License and beta terms, and in the file THIRD-PARTY.txt. The names of the backup programs mentioned belong to their respective owners: wolmuti is not affiliated with them.
+The Software includes open source components (including Python, OpenSSL, FastAPI, Starlette, Uvicorn, Jinja2, PyYAML and PyCryptodome) distributed under their respective licenses, which remain valid for those components. The complete list, with versions, authors and licenses, is in the program, under Support > License and beta terms, and in the file THIRD-PARTY.txt. The names of the backup programs mentioned belong to their respective owners and are mentioned only to indicate compatibility: wolmuti is neither affiliated with nor endorsed by them.
 
 11. CHANGES, UPDATES AND END OF THE BETA
 wolmuti may modify, update, suspend or discontinue the Software or the beta version at any time and may update these terms: the new terms will be shown in the program and must be accepted to continue using it. Until you accept them, backup monitoring stays stopped. The Software is free: wolmuti is not obliged to provide support, fixes or updates.
@@ -46,7 +47,7 @@ wolmuti may modify, update, suspend or discontinue the Software or the beta vers
 You agree to hold wolmuti harmless from third-party claims arising from your use of the Software in breach of these terms or of the law, including reading mailboxes or processing third-party data without authorization.
 
 13. GOVERNING LAW AND JURISDICTION
-These terms are governed by Italian law. Any dispute is subject to the court of wolmuti's registered location, unless you are a consumer: in that case the court of your place of residence or domicile has jurisdiction. If a clause is invalid, the others remain valid. In case of discrepancy the Italian text prevails.
+These terms are governed by Italian law. Any dispute is subject to the court of Padua (Padova), Italy, unless you are a consumer: in that case the court of your place of residence or domicile has jurisdiction. If a clause is invalid, the others remain valid. If the language versions differ, the Italian text prevails.
 
 14. SPECIFIC APPROVAL
 Under articles 1341 and 1342 of the Italian Civil Code, the user declares to specifically approve the following clauses: 3 (beta version), 4 (do not rely on the Software alone), 5 (no warranty), 6 (limitation of liability), 7 (user responsibility), 8 (digital signature), 11 (changes and end of the beta), 12 (indemnity), 13 (governing law and jurisdiction).

@@ -1,5 +1,5 @@
 [Unit]
-Description=Vigila Backup BETA by wolmuti
+Description=Wolmuti Vigila Backup BETA
 Documentation=https://wolmuti.com
 Wants=network-online.target
 After=network-online.target
