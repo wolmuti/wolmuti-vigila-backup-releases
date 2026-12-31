@@ -8,6 +8,7 @@
 #ifndef Cartella
   #define Cartella "dist\vigila"
 #endif
+#define Chip Processore == "x64" ? "Intel / AMD (x64)" : "ARM (ARM64)"
 #if Processore == "x64"
   #define Adatto "x64os"
 #else
@@ -56,15 +57,15 @@ Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"; LicenseFile: "dist\l
 
 [Messages]
 en.SetupWindowTitle=Setup - %1 BETA
-en.OnlyOnTheseArchitectures=This file is for computers with a %1 processor. Download the one for your computer from wolmuti.com.
+en.WindowsVersionNotSupported=This file needs Windows 10 (1809), Server 2019 or later on a computer with a {#Chip} processor. You can find the one for your computer on wolmuti.com.
 it.SetupWindowTitle=Installazione di %1 BETA
-it.OnlyOnTheseArchitectures=Questo file è per computer con processore %1. Scarica da wolmuti.com quello adatto al tuo.
+it.WindowsVersionNotSupported=Questo file richiede Windows 10 (1809), Server 2019 o successivi e un processore {#Chip}. Su wolmuti.com trovi quello adatto al tuo computer.
 fr.SetupWindowTitle=Installation de %1 BETA
-fr.OnlyOnTheseArchitectures=Ce fichier est pour les ordinateurs avec un processeur %1. Téléchargez depuis wolmuti.com celui qui convient au vôtre.
+fr.WindowsVersionNotSupported=Ce fichier demande Windows 10 (1809), Server 2019 ou ultérieur et un processeur {#Chip}. Vous trouverez sur wolmuti.com celui qui convient à votre ordinateur.
 pt.SetupWindowTitle=Instalação de %1 BETA
-pt.OnlyOnTheseArchitectures=Este ficheiro é para computadores com processador %1. Descarregue de wolmuti.com o adequado ao seu.
+pt.WindowsVersionNotSupported=Este ficheiro precisa do Windows 10 (1809), Server 2019 ou posterior e de um processador {#Chip}. Em wolmuti.com encontra o adequado ao seu computador.
 es.SetupWindowTitle=Instalación de %1 BETA
-es.OnlyOnTheseArchitectures=Este archivo es para ordenadores con procesador %1. Descarga de wolmuti.com el adecuado para el tuyo.
+es.WindowsVersionNotSupported=Este archivo necesita Windows 10 (1809), Server 2019 o posterior y un procesador {#Chip}. En wolmuti.com encuentras el adecuado para tu ordenador.
 
 [CustomMessages]
 en.Avvio=Starting Wolmuti Vigila Backup…
