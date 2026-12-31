@@ -3,7 +3,7 @@
  * Wolmuti Vigila Backup su wolmuti.com. Si usa con Code Snippets («Esegui ovunque») insieme allo snippet «wolmuti Software».
  *   - https://wolmuti.com/demo/wolmuti-vigila-backup/: la demo, cioè le pagine del programma con clienti inventati;
  *   - nelle pagine in francese, portoghese e spagnolo mette i testi di quelle lingue scritti nella voce.
- *   - nella pagina del programma mette il riquadro che riconosce il computer, come nelle altre pagine (lo anima lo script del sito);
+ *   - nella pagina del programma mette il riquadro che riconosce il computer, come nelle altre pagine;
  *   - nella pagina Tools di ogni lingua mette la scheda del programma, prima di Wolmuti Clone.
  * Versione, file e repository si leggono dalla voce «vigila-backup» di Software wolmuti.
  */
@@ -109,7 +109,7 @@ add_filter('the_content', function ($html) {
 	}, $html, 1) ?? $html;
 }, 1002);
 
-/* Il riquadro che propone il file adatto al computer di chi legge. Se il sito lo aggiunge già, non fa nulla. */
+/* Il riquadro che propone il file adatto al computer di chi legge, con lo stesso script delle altre pagine. Se il sito lo aggiunge già, non fa nulla. */
 add_filter('the_content', function ($html) {
 	if (strpos($html, 'WolmutiVigilaBackup_') === false || strpos($html, 'up-pagina') === false || strpos($html, 'class="wm-auto"') !== false) {
 		return $html;
@@ -123,5 +123,29 @@ add_filter('the_content', function ($html) {
 	];
 	$l = function_exists('pll_current_language') ? (string) pll_current_language() : 'en';
 	$i = strpos($html, '<div class="wd-grid">');
-	return $i === false ? $html : substr_replace($html, '<div class="wm-auto" hidden data-t="' . esc_attr(wp_json_encode($t[$l] ?? $t['en'], JSON_UNESCAPED_UNICODE)) . '"></div>', $i, 0);
+	if ($i === false) {
+		return $html;
+	}
+	$js = <<<'JS'
+(function(){
+var box=document.querySelector(".wm-auto");if(!box)return;
+var t=JSON.parse(box.dataset.t),u=navigator.userAgent,os={},nomi=["Windows","macOS","Linux"];
+document.querySelectorAll(".wd-grid .wd-card").forEach(function(c){var h=c.querySelector("h3"),n=h?h.textContent.trim():"";if(nomi.indexOf(n)<0)return;var a=[].slice.call(c.querySelectorAll("a.wd-btn")).filter(function(x){return !/Source/i.test(x.getAttribute("href"))});if(a.length)os[n]=a});
+var tel=/Android|iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+var mio=/Windows/i.test(u)?"Windows":/Macintosh|Mac OS X/i.test(u)?"macOS":/Linux|X11|CrOS/i.test(u)?"Linux":"";
+var arch="",isArm=function(a){return /arm64|aarch64/i.test(a.getAttribute("href"))};
+function el(n,c,x){var e=document.createElement(n);if(c)e.className=c;if(x)e.textContent=x;return e}
+function mostra(n){box.textContent="";
+if(tel){box.appendChild(el("p","",t.tel));var k=el("button","wm-auto-copia",t.copia);k.type="button";k.style.marginTop="12px";k.addEventListener("click",function(){var v=location.origin+location.pathname;function ok(){k.textContent=t.copiato}if(navigator.clipboard){navigator.clipboard.writeText(v).then(ok,function(){window.prompt(t.copia,v)})}else{window.prompt(t.copia,v)}});box.appendChild(k);box.hidden=false;return}
+var g=el("div","wm-auto-os");g.setAttribute("role","group");g.setAttribute("aria-label",t.scegli);
+nomi.forEach(function(x){if(!os[x])return;var b=el("button","",x);b.type="button";b.setAttribute("aria-pressed",x===n?"true":"false");b.addEventListener("click",function(){mostra(x);var q=box.querySelector("[aria-pressed=true]");if(q)q.focus()});g.appendChild(b)});box.appendChild(g);
+var l=os[n],x64=l.filter(function(a){return !isArm(a)})[0],arm=l.filter(isArm)[0],qui=n===mio&&arch==="arm"&&n!=="macOS",s=qui&&arm?arm:(x64||l[0]);
+var a=el("a","wm-auto-giu",t.per+" "+n);a.href=s.href;box.appendChild(a);box.appendChild(el("p","",s.textContent.trim()));
+var alt=s===arm?x64:arm;if(n!=="macOS"&&alt){var p=el("p"),z=el("a","",alt===arm?t.arm:t.x64);z.href=alt.href;p.appendChild(z);box.appendChild(p)}else if(qui&&!arm){box.appendChild(el("p","",t.noarm))}
+if(n==="Linux")box.appendChild(el("p","",t.linux));box.appendChild(el("p","",t.altri));box.hidden=false}
+var primo=os[mio]?mio:nomi.filter(function(x){return os[x]})[0];if(!primo)return;mostra(primo);
+if(!tel&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){navigator.userAgentData.getHighEntropyValues(["architecture"]).then(function(v){if(v.architecture==="arm"){arch="arm";mostra(primo)}}).catch(function(){})}
+})();
+JS;
+	return substr_replace($html, '<div class="wm-auto" hidden data-t="' . esc_attr(wp_json_encode($t[$l] ?? $t['en'], JSON_UNESCAPED_UNICODE)) . '"></div>', $i, 0) . '<script>' . $js . '</script>';
 }, 1003);
